@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tonnetz.App/Tonnetz.App.csproj" />
+    <Project Path="src/Tonnetz.Cli/Tonnetz.Cli.csproj" />
+    <Project Path="src/Tonnetz.Desktop/Tonnetz.Desktop.csproj" />
+    <Project Path="src/Tonnetz.Theory/Tonnetz.Theory.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tonnetz.App.Tests/Tonnetz.App.Tests.csproj" />
+    <Project Path="tests/Tonnetz.Theory.Tests/Tonnetz.Theory.Tests.csproj" />
+  </Folder>
+</Solution>

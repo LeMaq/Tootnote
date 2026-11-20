@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.ChordPickerView"
+             x:DataType="vm:ChordPickerViewModel"
+             x:Name="Picker">
+    <!-- A fixed-size dialog: the chord types are paged (‹ 1 / 3 ›) instead of scrolled. -->
+    <Border x:Name="PickerFrame" Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="1040" MaxHeight="860" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <Border x:Name="PickerHeaderBorder" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="24,14">
+                <Grid x:Name="PickerHeader" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="6">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Title}" Classes="head trim" FontSize="22" />
+                        <TextBlock Text="{Binding Subtitle}" Classes="muted trim" />
+                    </StackPanel>
+                    <CheckBox x:Name="OnlyInKeyBox" Grid.Column="1" IsChecked="{Binding OnlyInKey}" Content="{Binding OnlyInKeyText}"
+                              Foreground="{x:Static theme:Palette.MutedBrush}" VerticalAlignment="Center" />
+                    <Button x:Name="CloseButton" Grid.Column="2" Classes="ghost icon" Command="{Binding CancelCommand}" AutomationProperties.Name="Close"
+                            VerticalAlignment="Top"><c:StrokeIcon Kind="close" /></Button>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="PickerBody" Grid.Row="1" Margin="24,16" ColumnDefinitions="Auto,*" RowDefinitions="*" ColumnSpacing="24" RowSpacing="12">
+
+                <!-- Root: on the circle of fifths (scales down with the dialog) … -->
+                <Grid x:Name="CircleColumn" RowDefinitions="*,Auto" RowSpacing="8" VerticalAlignment="Top">
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxWidth="340" MaxHeight="340">
+                        <Panel Width="340" Height="340">
+                            <Ellipse Width="292" Height="292" Stroke="{x:Static theme:Palette.LineBrush}" StrokeThickness="1"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="150" Height="150" CornerRadius="75" Background="{x:Static theme:Palette.BgBrush}"
+                                    BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="ROOT" Classes="label" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding RootCentre}" Classes="head" FontSize="42" HorizontalAlignment="Center" />
+                                    <TextBlock Text="circle of fifths" Classes="faint" FontSize="11" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Roots}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><Canvas Width="340" Height="340" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.Styles>
+                                    <Style Selector="ContentPresenter" x:DataType="vm:RootItem">
+                                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:RootItem">
+                                        <Button Classes="root" Classes.inkey="{Binding InKey}" Classes.selected="{Binding IsSelected}"
+                                                Content="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                                                Command="{Binding #Picker.((vm:ChordPickerViewModel)DataContext).PickRootCommand}" CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Panel>
+                    </Viewbox>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="12" Height="12" Fill="{x:Static theme:Palette.Panel2Brush}" Stroke="{x:Static theme:Palette.Line2Brush}" />
+                            <TextBlock Text="in the key" Classes="faint" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="12" Height="12" Stroke="{x:Static theme:Palette.LineBrush}" />
+                            <TextBlock Text="outside the key" Classes="faint" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- … or, on narrow screens, as a 6 × 2 grid of note buttons -->
+                <ItemsControl x:Name="RootGrid" ItemsSource="{Binding Roots}" IsVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><c:EvenGrid Columns="6" Spacing="6" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:RootItem">
+                            <Button Classes="root" Classes.inkey="{Binding InKey}" Classes.selected="{Binding IsSelected}" Width="NaN" Height="40"
+                                    CornerRadius="10" HorizontalAlignment="Stretch" Content="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                                    Command="{Binding #Picker.((vm:ChordPickerViewModel)DataContext).PickRootCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Chord type -->
+                <Grid x:Name="TypesColumn" Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1">
+                            <ItemsControl ItemsSource="{Binding Families}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel ItemSpacing="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:FamilyTab">
+                                        <Button Classes="tab" Classes.selected="{Binding IsSelected}"
+                                                Command="{Binding #Picker.((vm:ChordPickerViewModel)DataContext).PickFamilyCommand}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Text="{Binding Count}" Classes="mono faint" FontSize="11" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <c:Pager Grid.Column="1" Target="{Binding #QualityList}" VerticalAlignment="Bottom" />
+                    </Grid>
+
+                    <c:PagedItems x:Name="QualityList" Grid.Row="1" ItemsSource="{Binding Qualities}" Columns="3" MinColumnWidth="140" Spacing="8">
+                        <c:PagedItems.ItemTemplate>
+                            <DataTemplate DataType="vm:QualityItem">
+                                <Button Classes="surface" Classes.selected="{Binding IsSelected}" Classes.dimmed="{Binding !InKey}" MinHeight="58"
+                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        Command="{Binding #Picker.((vm:ChordPickerViewModel)DataContext).PickQualityCommand}" CommandParameter="{Binding}">
+                                    <Grid RowDefinitions="Auto,Auto" Margin="12,8" VerticalAlignment="Center">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <TextBlock Text="{Binding Display}" Classes="head trim" FontSize="16" />
+                                            <c:StrokeIcon Grid.Column="1" Kind="check" Width="14" Height="14" Foreground="{x:Static theme:Palette.TonicBrush}"
+                                                          IsVisible="{Binding InKey}" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock Grid.Row="1" Text="{Binding Formula}" Classes="mono trim" FontSize="11"
+                                                   Foreground="{x:Static theme:Palette.MutedBrush}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </c:PagedItems.ItemTemplate>
+                    </c:PagedItems>
+
+                    <Grid x:Name="BassRow" Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="6" ColumnSpacing="12">
+                        <TextBlock x:Name="BassLabel" Text="BASS NOTE" Classes="label" VerticalAlignment="Center" />
+                        <ItemsControl x:Name="BassPills" Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding BassOptions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:BassItem">
+                                    <Button Classes="pill" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                                            Command="{Binding #Picker.((vm:ChordPickerViewModel)DataContext).PickBassCommand}" CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ComboBox x:Name="BassBox" Grid.Column="1" ItemsSource="{Binding BassOptions}" SelectedItem="{Binding SelectedBassOption}"
+                                  HorizontalAlignment="Stretch" IsVisible="False" AutomationProperties.Name="Bass note">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:BassItem">
+                                    <TextBlock Text="{Binding Label}" Classes="trim" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Footer: typed symbol + live preview + actions. The preview diagram has a fixed size. -->
+            <Border Grid.Row="2" Background="{x:Static theme:Palette.FooterBrush}" BorderBrush="{x:Static theme:Palette.LineBrush}"
+                    BorderThickness="0,1,0,0" Padding="24,12">
+                <Grid x:Name="PickerFooter" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="10">
+                    <StackPanel x:Name="TypedColumn" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="TypedLabel" Text="Or type any chord" Classes="faint" />
+                        <TextBox x:Name="TypedBox" Text="{Binding Typed}" Width="220" FontFamily="{x:Static theme:Palette.Mono}" FontSize="15"
+                                 AutomationProperties.Name="Chord symbol" PlaceholderText="e.g. Am7/G" />
+                    </StackPanel>
+                    <Grid x:Name="PreviewColumn" Grid.Column="1" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12" VerticalAlignment="Center">
+                        <Button Classes="ghost small" Command="{Binding PlayPreviewCommand}" VerticalAlignment="Center"
+                                ToolTip.Tip="Hear this chord" AutomationProperties.Name="Hear this chord">
+                            <c:StrokeIcon Kind="play" Width="16" Height="16" />
+                        </Button>
+                        <c:ChordDiagram Grid.Column="1" x:Name="PreviewDiagram" Compact="True" Voicing="{Binding PreviewVoicing}" Width="64" Height="80" />
+                        <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PreviewSymbol}" Classes="head trim" FontSize="18" />
+                            <TextBlock Text="{Binding PreviewNotes}" Classes="muted trim" ToolTip.Tip="{Binding PreviewNotes}" />
+                            <TextBlock x:Name="PreviewInfoText" Text="{Binding PreviewInfo}" Classes="faint trim" ToolTip.Tip="{Binding PreviewInfo}" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="ActionsColumn" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="CancelButton" Classes="ghost" Content="Cancel" MinHeight="40" Command="{Binding CancelCommand}" />
+                        <Button Classes="ghost" Content="Insert after" MinHeight="40" Command="{Binding InsertAfterCommand}" IsVisible="{Binding ShowInsertAfter}" />
+                        <Button Classes="primary" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

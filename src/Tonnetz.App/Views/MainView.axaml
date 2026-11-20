@@ -1,0 +1,733 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:views="using:Tonnetz.App.Views"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             xmlns:t="using:Tonnetz.Theory"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="Tonnetz.App.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             x:Name="Root"
+             TopLevel.AutoSafeAreaPadding="True"
+             Background="{x:Static theme:Palette.BgBrush}"
+             Foreground="{x:Static theme:Palette.TextBrush}"
+             FontFamily="{x:Static theme:Palette.Body}"
+             FontSize="14">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:ChordPickerViewModel">
+            <views:ChordPickerView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:IdentifyViewModel">
+            <views:IdentifyView />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <!--
+        The screen is a fixed frame of widgets: nothing in it scrolls. Each widget shows what fits and pages
+        the rest (‹ 1 / 2 ›) or keeps it one tap away (tabs, the navigation bar, "Why this key" …).
+        Where the widgets go is decided in MainView.axaml.cs from the window's width and height.
+    -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ═════════════ Top bar (also the window's title bar on the desktop) ═════════════ -->
+        <Border x:Name="TopBar" Grid.Row="0" Background="{x:Static theme:Palette.TopBarBrush}" BorderBrush="{x:Static theme:Palette.LineBrush}"
+                BorderThickness="0,0,0,1" Padding="16,0" MinHeight="52" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+            <Grid x:Name="TopBarGrid" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="8" Margin="0,8">
+                <StackPanel x:Name="Brand" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <c:Logo />
+                    <TextBlock Text="Tonnetz" Classes="head" FontSize="20" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Grid x:Name="TopBarControls" Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center"
+                      HorizontalAlignment="Stretch" chrome:WindowDecorationProperties.ElementRole="User">
+                    <Border Classes="segment">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <RadioButton Classes="seg" GroupName="instrument" Content="Guitar" IsChecked="{Binding IsGuitar}" />
+                            <RadioButton Classes="seg" GroupName="instrument" Content="Bass" IsChecked="{Binding IsBass}" />
+                            <RadioButton Classes="seg" GroupName="instrument" Content="Piano" IsChecked="{Binding IsPiano}" />
+                        </StackPanel>
+                    </Border>
+                    <ComboBox x:Name="TuningBox" Grid.Column="1" ItemsSource="{Binding Tunings}" SelectedItem="{Binding SelectedTuning}" IsVisible="{Binding IsFretted}"
+                              MaxWidth="300" HorizontalAlignment="Stretch" AutomationProperties.Name="Tuning">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="t:Tuning">
+                                <TextBlock Classes="trim">
+                                    <Run Text="{Binding Name}" />
+                                    <Run Text="  " />
+                                    <Run Text="{Binding Notation}" FontFamily="{x:Static theme:Palette.Mono}" FontSize="12"
+                                         Foreground="{x:Static theme:Palette.FaintBrush}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+
+                <StackPanel x:Name="TopBarRight" Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                            chrome:WindowDecorationProperties.ElementRole="User">
+                    <Button x:Name="IdentifyButton" Classes="ghost" Command="{Binding OpenIdentifyCommand}" IsVisible="{Binding !IsPlaying}" ToolTip.Tip="Name a chord from the notes you play"
+                            AutomationProperties.Name="Identify notes">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="identify" />
+                            <TextBlock x:Name="IdentifyLabel" Text="Identify notes" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="StageButton" Classes="ghost" Command="{Binding ShowStageCommand}" IsVisible="{Binding CanShowStage}"
+                            ToolTip.Tip="Show the chords as they play" AutomationProperties.Name="Play along">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="stage" />
+                            <TextBlock x:Name="StageLabel" Text="Play along" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="PlayButton" Classes="ghost" Command="{Binding TogglePlayCommand}" ToolTip.Tip="Play the progression (from bar 1)"
+                            AutomationProperties.Name="{Binding PlayText}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="{Binding PlayIcon}" />
+                            <TextBlock x:Name="PlayLabel" Text="{Binding PlayText}" VerticalAlignment="Center" MinWidth="30" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SoundButton" Classes="ghost" ToolTip.Tip="Tempo, loop, click, sounds, MIDI export" AutomationProperties.Name="Sound settings">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="sound" />
+                            <TextBlock x:Name="TempoLabel" Text="{Binding TempoText}" Classes="mono" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <views:SoundSettingsView />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <TextBlock x:Name="ReferencePitch" Text="{Binding ReferencePitchText}" Classes="mono faint" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- room for the window's minimize / maximize / close buttons when the app draws its own title bar -->
+                <Border x:Name="CaptionSpace" Grid.Column="3" Width="0">
+                    <!-- full screen hides the window's own buttons: this is the way back (also F11 / Esc) -->
+                    <Button x:Name="ExitFullScreenButton" Classes="ghost" IsVisible="False" HorizontalAlignment="Right" Margin="0,0,8,0"
+                            Click="OnExitFullScreen" ToolTip.Tip="Exit full screen (F11 or Esc)" AutomationProperties.Name="Exit full screen">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="unfullscreen" />
+                            <TextBlock Text="Exit" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ Widgets (placed by code) ═════════════ -->
+        <Grid x:Name="Body" Grid.Row="1" Margin="12" RowSpacing="12" ColumnSpacing="12">
+
+            <!-- ── Key ── -->
+            <Border x:Name="KeyWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" RowSpacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding KeySourceText}" Classes="label trim" />
+                        <TextBlock Grid.Column="1" Text="{Binding KeyConfidenceText}" Classes="mono" FontSize="13"
+                                   Foreground="{x:Static theme:Palette.TonicBrush}" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding KeyName}" Classes="head trim" FontSize="24" />
+                    <Panel Grid.Row="2" Height="6">
+                        <ProgressBar Classes="confidence" Value="{Binding KeyConfidence}" IsVisible="{Binding IsAutoKey}" />
+                    </Panel>
+                    <TextBlock Grid.Row="3" Text="{Binding KeySignatureText}" FontWeight="SemiBold" Classes="trim" ToolTip.Tip="{Binding KeyParentText}" />
+                    <ItemsControl Grid.Row="4" ItemsSource="{Binding KeyNotes}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <c:EvenGrid Rows="1" Spacing="5" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:NoteChip">
+                                <Border Classes="notechip" Classes.characteristic="{Binding IsCharacteristic}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" Classes="head" FontSize="14" LineHeight="18" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Degree}" FontSize="10" LineHeight="14" FontFamily="{x:Static theme:Palette.Head}"
+                                                   Foreground="{x:Static theme:Palette.FaintBrush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" Height="32">
+                        <Button x:Name="KeyWhyButton" Classes="ghost small" ToolTip.Tip="How the key was found, and what else it could be">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:StrokeIcon Kind="info" Width="15" Height="15" />
+                                <TextBlock Text="Why this key" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel Width="300" Spacing="8">
+                                        <TextBlock Text="{Binding KeyName}" Classes="head" FontSize="18" />
+                                        <TextBlock Text="{Binding KeyParentText}" Classes="muted wrap" />
+                                        <TextBlock Text="{Binding KeyWhy}" Classes="faint wrap" />
+                                        <TextBlock Text="{Binding KeyAlso}" Classes="faint wrap" IsVisible="{Binding IsAutoKey}" />
+                                        <TextBlock Text="{Binding KeyRegionsText}" Classes="wrap" FontSize="12"
+                                                   Foreground="{x:Static theme:Palette.AccentBrush}" IsVisible="{Binding HasKeyRegions}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Panel x:Name="KeyDetailsPager"><c:Pager Target="{Binding #KeyDetails}" /></Panel>
+                        <Button x:Name="KeySetButton" Classes="ghost small" Content="Set the key" ToolTip.Tip="Detect the key, or choose it yourself">
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel Width="300" Spacing="10">
+                                        <TextBlock Text="KEY" Classes="label" />
+                                        <TextBlock Text="Detected from the chords you entered." Classes="muted wrap" IsVisible="{Binding IsAutoKey}" />
+                                        <Button Classes="ghost" Content="Choose it myself" HorizontalAlignment="Left"
+                                                Command="{Binding ChooseKeyManuallyCommand}" IsVisible="{Binding IsAutoKey}" />
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsManualKey}">
+                                            <ComboBox ItemsSource="{Binding Tonics}" SelectedItem="{Binding ManualTonic}" MinWidth="70"
+                                                      AutomationProperties.Name="Tonic" />
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedItem="{Binding ManualMode}"
+                                                      HorizontalAlignment="Stretch" AutomationProperties.Name="Mode">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate DataType="t:ScaleType">
+                                                        <TextBlock Text="{Binding Name}" Classes="trim" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </Grid>
+                                        <Button Classes="ghost" Content="Detect it from the chords" HorizontalAlignment="Left"
+                                                Command="{Binding UseDetectedKeyCommand}" IsVisible="{Binding IsManualKey}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                    <!-- shown when the key is a page of its own (phones): the details live here instead of in the flyout -->
+                    <c:PagedItems x:Name="KeyDetails" Grid.Row="6" ItemsSource="{Binding KeyDetailLines}" Spacing="8" Margin="0,6,0,0" IsVisible="False">
+                        <c:PagedItems.ItemTemplate>
+                            <DataTemplate DataType="x:String">
+                                <TextBlock Text="{Binding}" Classes="muted wrap" />
+                            </DataTemplate>
+                        </c:PagedItems.ItemTemplate>
+                    </c:PagedItems>
+                </Grid>
+            </Border>
+
+            <!-- ── Progression ── -->
+            <Border x:Name="ProgressionWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid x:Name="ProgressionHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
+                                <TextBlock Text="PROGRESSION" Classes="label" VerticalAlignment="Center" />
+                                <c:Pager Target="{Binding #BarList}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding SelectionText}" Classes="muted trim" />
+                        </StackPanel>
+                        <StackPanel x:Name="Toolbar" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button x:Name="KeyChip" Classes="ghost small" Click="OnKeyChipClick" ToolTip.Tip="Key details" IsVisible="False"
+                                    AutomationProperties.Name="Key">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:StrokeIcon Kind="key" Width="14" Height="14" Foreground="{x:Static theme:Palette.TonicBrush}" />
+                                    <TextBlock Text="{Binding KeyName}" Classes="trim" MaxWidth="120" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="primary small" Command="{Binding AddChordCommand}" ToolTip.Tip="Add a chord at the end" AutomationProperties.Name="Add a chord">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:StrokeIcon Kind="plus" Width="16" Height="16" />
+                                    <TextBlock Text="Add" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ReplaceButton" Classes="ghost icon" Command="{Binding ReplaceChordCommand}" ToolTip.Tip="Replace chord (or double-click it)" AutomationProperties.Name="Replace chord"><c:StrokeIcon Kind="replace" /></Button>
+                            <StackPanel x:Name="ToolbarExtra" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="ghost icon" Command="{Binding InsertChordCommand}" ToolTip.Tip="Insert a chord after this one" AutomationProperties.Name="Insert after"><c:StrokeIcon Kind="plus" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding DuplicateCommand}" ToolTip.Tip="Duplicate" AutomationProperties.Name="Duplicate"><c:StrokeIcon Kind="copy" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding MoveLeftCommand}" ToolTip.Tip="Move left" AutomationProperties.Name="Move left"><c:StrokeIcon Kind="left" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding MoveRightCommand}" ToolTip.Tip="Move right" AutomationProperties.Name="Move right"><c:StrokeIcon Kind="right" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding CycleBeatsCommand}" ToolTip.Tip="Change length (4 → 2 → 1 → 8 beats)" AutomationProperties.Name="Change length"><c:StrokeIcon Kind="beats" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding TransposeCommand}" CommandParameter="-1" ToolTip.Tip="Transpose everything down a semitone" AutomationProperties.Name="Transpose down"><c:StrokeIcon Kind="down" /></Button>
+                                <Button Classes="ghost icon" Command="{Binding TransposeCommand}" CommandParameter="1" ToolTip.Tip="Transpose everything up a semitone" AutomationProperties.Name="Transpose up"><c:StrokeIcon Kind="up" /></Button>
+                            </StackPanel>
+                            <Button x:Name="MoreButton" Classes="ghost icon" ToolTip.Tip="More actions" AutomationProperties.Name="More actions" IsVisible="False">
+                                <c:StrokeIcon Kind="more" />
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="Replace this chord" Command="{Binding ReplaceChordCommand}" />
+                                        <MenuItem Header="Insert a chord after this one" Command="{Binding InsertChordCommand}" />
+                                        <MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}" />
+                                        <MenuItem Header="Move left" Command="{Binding MoveLeftCommand}" />
+                                        <MenuItem Header="Move right" Command="{Binding MoveRightCommand}" />
+                                        <MenuItem Header="Change length (4 → 2 → 1 → 8 beats)" Command="{Binding CycleBeatsCommand}" />
+                                        <MenuItem Header="Transpose down a semitone" Command="{Binding TransposeCommand}" CommandParameter="-1" />
+                                        <MenuItem Header="Transpose up a semitone" Command="{Binding TransposeCommand}" CommandParameter="1" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button Classes="ghost icon" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" ToolTip.Tip="Delete" AutomationProperties.Name="Delete"><c:StrokeIcon Kind="trash" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <c:PagedItems x:Name="BarList" Grid.Row="1" ItemsSource="{Binding Bars}" Orientation="Horizontal" ItemWidth="124" Spacing="10"
+                                  FollowIndex="{Binding FollowBarIndex}" VerticalAlignment="Top">
+                        <c:PagedItems.ItemTemplate>
+                            <DataTemplate DataType="vm:BarViewModel">
+                                <Button Classes="surface bartile" Classes.selected="{Binding IsSelected}" Classes.playing="{Binding IsPlaying}" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                        Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectBarCommand}" DoubleTapped="OnBarDoubleTapped"
+                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                    <Grid RowDefinitions="3,Auto,Auto,*">
+                                        <Border Background="{Binding FunctionBrush}" CornerRadius="11,11,0,0" />
+                                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="10,6,10,0">
+                                            <TextBlock Text="{Binding Roman}" Classes="head trim" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{x:Static theme:Palette.MutedBrush}" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                                <Ellipse Width="8" Height="8" Fill="{Binding FunctionBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding FunctionShort}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding FunctionBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="2" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="28" Margin="10,1,10,0">
+                                            <TextBlock Text="{Binding Symbol}" Classes="head" FontSize="21" />
+                                        </Viewbox>
+                                        <Panel Grid.Row="3" Classes="bardiagram" Margin="8,2,8,6">
+                                            <c:ChordDiagram Compact="True" Voicing="{Binding Voicing}" IsVisible="{Binding !ShowPiano}" HorizontalAlignment="Center" />
+                                            <StackPanel IsVisible="{Binding ShowPiano}" VerticalAlignment="Center" Spacing="3">
+                                                <c:PianoKeyboard Marks="{Binding PianoMarks}" LowMidi="{Binding PianoLow}" HighMidi="{Binding PianoHigh}" ShowOctaves="False"
+                                                                 KeyAspect="3.6" />
+                                                <TextBlock Text="{Binding PianoNotes}" Classes="mono trim" FontSize="12" HorizontalAlignment="Center"
+                                                           Foreground="{x:Static theme:Palette.TextBrush}" />
+                                            </StackPanel>
+                                        </Panel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </c:PagedItems.ItemTemplate>
+                    </c:PagedItems>
+                </Grid>
+            </Border>
+
+            <!-- ── Navigation between widgets (tabs above a widget, or a bottom bar on phones) ── -->
+            <Border x:Name="NavBar" Classes="navbar">
+                <c:EvenGrid x:Name="NavGrid" Rows="1" Spacing="4">
+                    <RadioButton x:Name="NavKey" Classes="nav" GroupName="deck" Tag="Key" IsCheckedChanged="OnNavChanged" AutomationProperties.Name="Key">
+                        <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="7">
+                            <c:StrokeIcon Kind="key" HorizontalAlignment="Center" />
+                            <TextBlock Text="Key" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavShape" Classes="nav" GroupName="deck" Tag="Shape" IsCheckedChanged="OnNavChanged" AutomationProperties.Name="Shape">
+                        <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="7">
+                            <c:StrokeIcon Kind="shape" HorizontalAlignment="Center" />
+                            <TextBlock Text="Shape" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavKeyboard" Classes="nav" GroupName="deck" Tag="Keyboard" IsCheckedChanged="OnNavChanged" AutomationProperties.Name="Keyboard">
+                        <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="7">
+                            <c:StrokeIcon Kind="piano" HorizontalAlignment="Center" />
+                            <TextBlock Text="Keyboard" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavNeck" Classes="nav" GroupName="deck" Tag="Neck" IsCheckedChanged="OnNavChanged" AutomationProperties.Name="Fretboard">
+                        <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="7">
+                            <c:StrokeIcon Kind="neck" HorizontalAlignment="Center" />
+                            <TextBlock Text="Fretboard" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavTheory" Classes="nav" GroupName="deck" Tag="Theory" IsCheckedChanged="OnNavChanged" AutomationProperties.Name="Theory">
+                        <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="7">
+                            <c:StrokeIcon Kind="theory" HorizontalAlignment="Center" />
+                            <TextBlock Text="Theory" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </c:EvenGrid>
+            </Border>
+
+            <!-- ── Shape: the selected chord on the instrument ── -->
+            <Border x:Name="ShapeWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinHeight="34">
+                        <Border Classes="segment" IsVisible="{Binding IsFretted}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <RadioButton x:Name="ShapeTabOne" Classes="seg" GroupName="shapetab" Content="Shape" IsChecked="True" />
+                                <RadioButton x:Name="ShapeTabAll" Classes="seg" GroupName="shapetab" Content="{Binding AllShapesText}"
+                                             ToolTip.Tip="Every way to play this chord" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="PIANO VOICINGS" Classes="label" IsVisible="{Binding IsPiano}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="ghost icon small" Command="{Binding PlayChordCommand}" ToolTip.Tip="Hear this shape"
+                                AutomationProperties.Name="Play chord"><c:StrokeIcon Kind="play" Width="15" Height="15" /></Button>
+                        <Panel VerticalAlignment="Center">
+                            <Panel IsVisible="{Binding IsFretted}">
+                                <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding #ShapeTabOne.IsChecked}">
+                                    <Button Classes="ghost icon small" Command="{Binding PreviousVoicingCommand}" AutomationProperties.Name="Previous shape"><c:StrokeIcon Kind="left" Width="16" Height="16" /></Button>
+                                    <TextBlock Text="{Binding VoicingPosition}" Classes="mono" FontSize="12" VerticalAlignment="Center" MinWidth="48" TextAlignment="Center" />
+                                    <Button Classes="ghost icon small" Command="{Binding NextVoicingCommand}" AutomationProperties.Name="Next shape"><c:StrokeIcon Kind="right" Width="16" Height="16" /></Button>
+                                </StackPanel>
+                                <Panel IsVisible="{Binding #ShapeTabAll.IsChecked}">
+                                    <c:Pager Target="{Binding #AllShapesList}" />
+                                </Panel>
+                            </Panel>
+                            <Panel IsVisible="{Binding IsPiano}"><c:Pager Target="{Binding #PianoVoicingList}" /></Panel>
+                        </Panel>
+                        </StackPanel>
+                    </Grid>
+
+                    <Panel Grid.Row="1">
+                        <Panel IsVisible="{Binding IsFretted}">
+                            <Grid x:Name="ShapeOne" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*" RowSpacing="10" ColumnSpacing="16"
+                                  IsVisible="{Binding #ShapeTabOne.IsChecked}">
+                                <StackPanel x:Name="ShapeTitle" Spacing="2">
+                                    <TextBlock Text="{Binding ChordSymbol}" Classes="head trim" FontSize="26" />
+                                    <TextBlock Text="{Binding VoicingDescription}" Classes="muted trim" ToolTip.Tip="{Binding VoicingDescription}" />
+                                </StackPanel>
+                                <Border x:Name="LabelSwitch" Grid.Row="1" Classes="segment">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <RadioButton Classes="seg" GroupName="labels" Content="Degrees" IsChecked="{Binding ShowDegrees}" />
+                                        <RadioButton Classes="seg" GroupName="labels" Content="Notes" IsChecked="{Binding ShowNotes}" />
+                                        <RadioButton Classes="seg" GroupName="labels" Content="Fingers" IsChecked="{Binding ShowFingers}" />
+                                    </StackPanel>
+                                </Border>
+                                <c:ChordDiagram x:Name="ShapeDiagram" Grid.Row="2" Voicing="{Binding CurrentVoicing}" Labels="{Binding LabelMode}" ShowFooter="True"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ShapeTab" Grid.Row="3" Text="{Binding CurrentVoicing.Tab, FallbackValue=''}" Classes="mono faint" HorizontalAlignment="Center" />
+                            </Grid>
+                            <c:PagedItems x:Name="AllShapesList" ItemsSource="{Binding AllShapes}" Columns="5" MinColumnWidth="74" Spacing="8"
+                                          IsVisible="{Binding #ShapeTabAll.IsChecked}">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:AltItem">
+                                        <Button Classes="surface" Classes.selected="{Binding IsSelected}" HorizontalAlignment="Stretch" Height="112"
+                                                Command="{Binding #Root.((vm:MainViewModel)DataContext).PickAlternateCommand}" Click="OnShapePicked"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Tab}" ToolTip.Tip="{Binding Voicing.Description}">
+                                            <Grid RowDefinitions="*,Auto" Margin="4,6">
+                                                <c:ChordDiagram Compact="True" Voicing="{Binding Voicing}" HorizontalAlignment="Center" />
+                                                <TextBlock Grid.Row="1" Text="{Binding Caption}" Classes="mono trim" FontSize="10" HorizontalAlignment="Center"
+                                                           Foreground="{x:Static theme:Palette.MutedBrush}" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                        </Panel>
+
+                        <c:PagedItems x:Name="PianoVoicingList" ItemsSource="{Binding PianoVoicings}" Spacing="6" IsVisible="{Binding IsPiano}">
+                            <c:PagedItems.ItemTemplate>
+                                <DataTemplate DataType="vm:PianoVoicingItem">
+                                    <Button Classes="surface" Classes.selected="{Binding IsSelected}" Click="OnPianoVoicingClick" HorizontalAlignment="Stretch">
+                                        <StackPanel Margin="12,8" Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="trim" />
+                                            <TextBlock Text="{Binding Hands}" Classes="mono trim" FontSize="12" Foreground="{x:Static theme:Palette.AccentBrush}" />
+                                            <TextBlock Text="{Binding Voicing.Description}" Classes="faint wrap" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </c:PagedItems.ItemTemplate>
+                        </c:PagedItems>
+                    </Panel>
+                </Grid>
+            </Border>
+
+            <!-- ── Keyboard + score ── -->
+            <Border x:Name="KeyboardWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinHeight="36">
+                        <Button Grid.Column="2" Classes="ghost icon small" Command="{Binding PlayChordCommand}" ToolTip.Tip="Hear this voicing"
+                                AutomationProperties.Name="Play voicing" VerticalAlignment="Center"><c:StrokeIcon Kind="play" Width="15" Height="15" /></Button>
+                        <TextBlock x:Name="KeyboardLabel" Text="PIANO" Classes="label" VerticalAlignment="Center" />
+                        <!-- narrow widgets show the score or the hands, one at a time -->
+                        <Border x:Name="KeyboardSwitch" Classes="segment" VerticalAlignment="Center" IsVisible="False">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <RadioButton x:Name="KbTabScore" Classes="seg" GroupName="kbtab" Content="Score" IsChecked="True" IsCheckedChanged="OnKeyboardTabChanged" />
+                                <RadioButton x:Name="KbTabHands" Classes="seg" GroupName="kbtab" Content="Hands" IsCheckedChanged="OnKeyboardTabChanged" />
+                            </StackPanel>
+                        </Border>
+                        <ComboBox x:Name="PianoVoicingBox" Grid.Column="1" ItemsSource="{Binding PianoVoicings}" SelectedItem="{Binding SelectedPianoVoicing}"
+                                  HorizontalAlignment="Right" MinWidth="200" MaxWidth="300" AutomationProperties.Name="Piano voicing">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:PianoVoicingItem">
+                                    <TextBlock Text="{Binding Name}" Classes="trim" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <c:PianoKeyboard x:Name="MainKeyboard" Grid.Row="1" LowMidi="36" HighMidi="84" Marks="{Binding KeyboardMarks}" BassMidi="{Binding KeyboardBass}" KeyAspect="4.4"
+                                     KeyCommand="{Binding PlayNoteCommand}" Cursor="Hand" ToolTip.Tip="Tap a key to hear it" />
+                    <Grid x:Name="PianoDetail" Grid.Row="2" ColumnDefinitions="Auto,*" RowDefinitions="*" ColumnSpacing="16" RowSpacing="10">
+                        <c:GrandStaff x:Name="StaffView" Notes="{Binding StaffNotes}" KeyFifths="{Binding KeyFifths}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                        <Grid x:Name="PianoRowsPanel" Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="2">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{Binding SelectedPianoVoicing.Name, FallbackValue=''}" FontWeight="SemiBold" Classes="trim" VerticalAlignment="Center" />
+                                <c:Pager Grid.Column="1" Target="{Binding #PianoRowList}" />
+                            </Grid>
+                            <TextBlock Grid.Row="1" Text="{Binding PianoDescription}" Classes="muted trim" Margin="0,0,0,6" ToolTip.Tip="{Binding PianoDescription}" />
+                            <c:PagedItems x:Name="PianoRowList" Grid.Row="2" ItemsSource="{Binding PianoRows}" Spacing="0">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:ToneRow">
+                                        <Grid ColumnDefinitions="26,44,*,Auto" ColumnSpacing="8" Height="30">
+                                            <Border Classes="dot" Width="22" Height="22" CornerRadius="11" Background="{Binding DegreeBrush}">
+                                                <TextBlock Text="{Binding Degree}" FontSize="9" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Note}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes="faint trim" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Hz}" Classes="mono" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{x:Static theme:Palette.MutedBrush}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- ── Fretboard ── -->
+            <Border x:Name="NeckWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <WrapPanel ItemSpacing="16" LineSpacing="6">
+                        <TextBlock Text="{Binding NeckTitle}" Classes="label" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Classes="dot" Width="14" Height="14" CornerRadius="7" Background="{x:Static theme:Palette.AccentBrush}" />
+                            <TextBlock Text="{Binding NeckLegendChord}" Classes="faint" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="14" Height="14" Stroke="#6A7383" StrokeThickness="1.3" />
+                            <TextBlock Text="other notes of the key" Classes="faint" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasCharacteristic}">
+                            <Ellipse Width="14" Height="14" Stroke="{x:Static theme:Palette.TensionBrush}" StrokeThickness="2" />
+                            <TextBlock Text="{Binding NeckLegendCharacteristic}" Classes="faint" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <c:NeckMap Grid.Row="1" Tuning="{Binding SelectedTuning}" Marks="{Binding NeckMarks}" Frets="12" NoteCommand="{Binding PlayNoteCommand}" Cursor="Hand" />
+                </Grid>
+            </Border>
+
+            <!-- ── Theory of the selected chord ── -->
+            <Border x:Name="TheoryWidget" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <StackPanel Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <TextBlock Text="{Binding ChordSymbol}" Classes="head trim" FontSize="28" ToolTip.Tip="{Binding ChordSymbol}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ChordRoman}" Classes="head" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{x:Static theme:Palette.MutedBrush}" VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Classes="chip" Margin="0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding FunctionBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding FunctionText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding FunctionBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding ChordName}" Classes="muted trim" ToolTip.Tip="{Binding ChordName}" IsVisible="{Binding !#TheoryTabCircle.IsChecked}" />
+                        <TextBlock Classes="faint trim" FontSize="12" IsVisible="{Binding !#TheoryTabCircle.IsChecked}">
+                            <Run Text="{Binding RoleText}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding InversionText}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Classes="segment" HorizontalAlignment="Stretch">
+                        <c:EvenGrid Rows="1" Spacing="2">
+                            <RadioButton x:Name="TheoryTabNotes" Classes="seg" GroupName="theory" Content="Chord" IsChecked="True" HorizontalAlignment="Stretch"
+                                         ToolTip.Tip="Its notes, and the chords one more note makes" />
+                            <RadioButton x:Name="TheoryTabScales" Classes="seg" GroupName="theory" Content="Scales" HorizontalAlignment="Stretch"
+                                         ToolTip.Tip="What to play over this chord" />
+                            <RadioButton x:Name="TheoryTabNext" Classes="seg" GroupName="theory" Content="Next" HorizontalAlignment="Stretch"
+                                         ToolTip.Tip="What could come next, and what leads into the next bar" />
+                            <RadioButton x:Name="TheoryTabCircle" Classes="seg" GroupName="theory" Content="Circle" HorizontalAlignment="Stretch"
+                                         ToolTip.Tip="The circle of fifths: the key, the progression's path, related chords" />
+                        </c:EvenGrid>
+                    </Border>
+
+                    <Panel Grid.Row="2">
+                        <Grid x:Name="ChordPage" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6" IsVisible="{Binding #TheoryTabNotes.IsChecked}">
+                            <Grid x:Name="ToneHeader" ColumnDefinitions="*,Auto" Height="28">
+                                <TextBlock Text="NOTES" Classes="label" VerticalAlignment="Center" ToolTip.Tip="{Binding ToneSourceText}" />
+                                <c:Pager Grid.Column="1" Target="{Binding #ToneList}" />
+                            </Grid>
+                            <c:PagedItems x:Name="ToneList" Grid.Row="1" ItemsSource="{Binding ToneRows}" Spacing="0">
+                                <c:PagedItems.ItemTemplate>
+                                <DataTemplate DataType="vm:ToneRow">
+                                    <Border BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1">
+                                        <Grid ColumnDefinitions="28,44,*,Auto" ColumnSpacing="8" Height="34">
+                                            <Border Classes="dot" Background="{Binding DegreeBrush}">
+                                                <TextBlock Text="{Binding Degree}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Note}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes="faint trim" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Hz}" Classes="mono" FontSize="13" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                            <Grid x:Name="LabHeader" Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                                <Border Classes="segment" HorizontalAlignment="Left" ToolTip.Tip="Change one note of the chord: tap a row to hear before → after, ✓ to use it">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <RadioButton Classes="seg" GroupName="lab" Content="Add" IsChecked="{Binding LabAdd}" />
+                                        <RadioButton Classes="seg" GroupName="lab" Content="Drop" IsChecked="{Binding LabDrop}" />
+                                        <RadioButton Classes="seg" GroupName="lab" Content="Move" IsChecked="{Binding LabMove}" />
+                                    </StackPanel>
+                                </Border>
+                                <c:Pager Grid.Column="1" Target="{Binding #CompletionList}" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Grid.Row="3" Text="{Binding LabEmptyText}" Classes="faint wrap"
+                                       IsVisible="{Binding !HasCompletions}" />
+                            <c:PagedItems x:Name="CompletionList" Grid.Row="3" ItemsSource="{Binding Completions}" Spacing="6">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:CompletionItem">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <Button Classes="surface labitem" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding Explanation}"
+                                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).HearCompletionCommand}" CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="{Binding Explanation}">
+                                                <Grid RowDefinitions="Auto,Auto" Margin="10,4">
+                                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="7">
+                                                        <c:StrokeIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{x:Static theme:Palette.FaintBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Note}" FontWeight="Bold" VerticalAlignment="Center" />
+                                                        <Border Grid.Column="2" Classes="dot" Width="20" Height="20" CornerRadius="10" Background="{Binding DegreeBrush}">
+                                                            <TextBlock Text="{Binding Degree}" FontSize="9" />
+                                                        </Border>
+                                                        <TextBlock Grid.Column="3" Text="→" Foreground="{x:Static theme:Palette.FaintBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="4" Text="{Binding Result}" Classes="head trim" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="5" Text="{Binding KeyText}" FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{Binding KeyBrush}" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <TextBlock Grid.Row="1" Text="{Binding Explanation}" Classes="faint trim labexplain" FontSize="11" />
+                                                </Grid>
+                                            </Button>
+                                            <Button Grid.Column="1" Classes="ghost small" VerticalAlignment="Stretch" ToolTip.Tip="Use this chord in the bar"
+                                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).ApplyCompletionCommand}" CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="Use">
+                                                <c:StrokeIcon Kind="check" Width="16" Height="16" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,*" RowSpacing="6" IsVisible="{Binding #TheoryTabScales.IsChecked}">
+                            <Grid ColumnDefinitions="*,Auto" Height="28">
+                                <TextBlock Text="PLAY OVER IT" Classes="label" VerticalAlignment="Center" />
+                                <c:Pager Grid.Column="1" Target="{Binding #ScaleList}" />
+                            </Grid>
+                            <c:PagedItems x:Name="ScaleList" ItemsSource="{Binding ScaleItems}" Spacing="8" Grid.Row="1">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:ScaleItem">
+                                        <Border Classes="well">
+                                            <StackPanel Spacing="3">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" Classes="trim" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="IN KEY" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                               Foreground="{x:Static theme:Palette.TonicBrush}" IsVisible="{Binding InKey}" />
+                                                    <Button Grid.Column="2" Classes="ghost icon small"
+                                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).PlayScaleCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="Hear the scale over this chord" AutomationProperties.Name="Play scale">
+                                                        <c:StrokeIcon Kind="play" Width="14" Height="14" />
+                                                    </Button>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Tensions}" Classes="muted wrap" FontSize="12" />
+                                                <TextBlock Text="{Binding Avoid}" Classes="wrap" FontSize="12" Foreground="{x:Static theme:Palette.TensionBrush}"
+                                                           IsVisible="{Binding HasAvoid}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                        </Grid>
+
+                        <Grid x:Name="CirclePage" RowDefinitions="Auto,*,Auto" RowSpacing="6" IsVisible="{Binding #TheoryTabCircle.IsChecked}">
+                            <Border Classes="segment" HorizontalAlignment="Stretch" MaxWidth="300">
+                                <c:EvenGrid Rows="1" Spacing="2">
+                                    <RadioButton Classes="seg" GroupName="circle" Content="Key" IsChecked="{Binding CircleShowsKey}" HorizontalAlignment="Stretch"
+                                                 ToolTip.Tip="The key's own chords" />
+                                    <RadioButton Classes="seg" GroupName="circle" Content="V of" IsChecked="{Binding CircleShowsDominants}" HorizontalAlignment="Stretch"
+                                                 ToolTip.Tip="Secondary dominants: the V of each chord in the key" />
+                                    <RadioButton Classes="seg" GroupName="circle" Content="Borrow" IsChecked="{Binding CircleShowsBorrowed}" HorizontalAlignment="Stretch"
+                                                 ToolTip.Tip="Chords borrowed from the parallel major / minor" />
+                                </c:EvenGrid>
+                            </Border>
+                            <c:CircleOfFifths x:Name="Circle" Grid.Row="1" Key="{Binding CircleKey}" Path="{Binding CirclePath}"
+                                              SelectedIndex="{Binding SelectedBarIndex}" PlayingIndex="{Binding PlayingBarIndex}"
+                                              Overlay="{Binding CircleOverlay}" Picked="{Binding CirclePick}"
+                                              CellCommand="{Binding PickCircleCellCommand}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Panel Grid.Row="2" MinHeight="32">
+                                <TextBlock Text="{Binding CircleHint}" Classes="faint wrap" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding !HasCirclePick}" />
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding HasCirclePick}">
+                                    <TextBlock Text="{Binding CirclePickText}" Classes="trim" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost small" Command="{Binding CircleReplaceCommand}" ToolTip.Tip="Replace the selected bar's chord"
+                                            AutomationProperties.Name="Replace">
+                                        <c:StrokeIcon Kind="replace" Width="16" Height="16" />
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="ghost small" Command="{Binding CircleAddCommand}" ToolTip.Tip="Add after the selected bar"
+                                            AutomationProperties.Name="Add after">
+                                        <c:StrokeIcon Kind="plus" Width="16" Height="16" />
+                                    </Button>
+                                </Grid>
+                            </Panel>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,*" RowSpacing="6" IsVisible="{Binding #TheoryTabNext.IsChecked}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Classes="segment" HorizontalAlignment="Stretch" MaxWidth="260">
+                                    <c:EvenGrid Rows="1" Spacing="2">
+                                        <RadioButton Classes="seg" GroupName="nextmode" Content="After" IsChecked="{Binding NextShowsAfter}" HorizontalAlignment="Stretch"
+                                                     ToolTip.Tip="Chords that could follow the selected one" />
+                                        <RadioButton Classes="seg" GroupName="nextmode" IsChecked="{Binding NextShowsInto}" HorizontalAlignment="Stretch"
+                                                     ToolTip.Tip="Chords to put between this bar and the next one">
+                                            <TextBlock Text="{Binding ApproachTarget, StringFormat='Into {0}'}" Classes="trim" />
+                                        </RadioButton>
+                                    </c:EvenGrid>
+                                </Border>
+                                <Panel Grid.Column="1" VerticalAlignment="Center">
+                                    <c:Pager Target="{Binding #NextList}" IsVisible="{Binding NextShowsAfter}" />
+                                    <c:Pager Target="{Binding #ApproachList}" IsVisible="{Binding NextShowsInto}" />
+                                </Panel>
+                            </Grid>
+                            <c:PagedItems x:Name="NextList" ItemsSource="{Binding NextItems}" Spacing="6" Grid.Row="1" IsVisible="{Binding NextShowsAfter}">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:NextItem">
+                                        <Button Classes="surface" HorizontalAlignment="Stretch" ToolTip.Tip="Insert after the selected chord"
+                                                Command="{Binding #Root.((vm:MainViewModel)DataContext).AppendNextCommand}" CommandParameter="{Binding}">
+                                            <StackPanel Margin="10,8" Spacing="2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Text="{Binding Symbol}" Classes="head" FontSize="16" />
+                                                    <TextBlock Text="{Binding Roman}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Reason}" Classes="muted wrap" FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                            <c:PagedItems x:Name="ApproachList" ItemsSource="{Binding Approaches}" Spacing="6" Grid.Row="1" IsVisible="{Binding NextShowsInto}">
+                                <c:PagedItems.ItemTemplate>
+                                    <DataTemplate DataType="vm:ApproachItem">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <Button Classes="surface" HorizontalAlignment="Stretch" ToolTip.Tip="Hear this bar → the approach → the next bar"
+                                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).HearApproachCommand}" CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="{Binding Name}">
+                                                <StackPanel Margin="10,7" Spacing="2">
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                        <TextBlock Text="{Binding Symbols}" Classes="head" FontSize="16" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="muted trim" FontSize="12" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Explanation}" Classes="faint wrap" FontSize="12" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="1" Classes="ghost small" VerticalAlignment="Stretch" ToolTip.Tip="Insert before the next bar"
+                                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).UseApproachCommand}" CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="Insert">
+                                                <c:StrokeIcon Kind="plus" Width="16" Height="16" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </c:PagedItems.ItemTemplate>
+                            </c:PagedItems>
+                        </Grid>
+                    </Panel>
+
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ═════════════ Play-along (covers the widgets while the progression plays) ═════════════ -->
+        <views:PlayAlongView x:Name="Stage" Grid.Row="1" IsVisible="{Binding StageVisible}" />
+
+        <!-- ═════════════ Overlay (chord picker / identify) ═════════════ -->
+        <Grid x:Name="OverlayLayer" Grid.RowSpan="2" IsVisible="{Binding IsOverlayOpen}" Background="{x:Static theme:Palette.ScrimBrush}">
+            <ContentControl x:Name="OverlayContent" Content="{Binding Overlay}" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</UserControl>
