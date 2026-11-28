@@ -10,5 +10,24 @@
             </FluentTheme.Palettes>
         </FluentTheme>
         <StyleInclude Source="avares://Tonnetz.App/Theme/Styles.axaml" />
+        <!--
+            Avalonia 12 draws the Windows title bar itself and hosts it ABOVE the window (in the TopLevelHost), so
+            styles on the window never reach it: they have to be application-wide. Our top bar already shows the logo
+            and the name, so the drawn title would sit on top of them; and its full-screen button hides every caption
+            button (no way back with the mouse). Keep only minimize / maximize / close. Full screen stays on F11.
+            MainWindow also hides these parts by name once the window is open, in case a theme bypasses styles.
+        -->
+        <Style Selector=":is(Control)#PART_TitlePresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control)#PART_TitleTextPanel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control)#PART_Icon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control)#PART_FullScreenButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </Application.Styles>
 </Application>

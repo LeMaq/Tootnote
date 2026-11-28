@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Tonnetz.App.Views;
 
@@ -17,12 +19,29 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        if (OperatingSystem.IsWindows())
+        // TOOTNOTE_DRAWN_TITLEBAR=1 turns the same title bar on elsewhere (Linux), to check it without Windows
+        if (OperatingSystem.IsWindows() || Environment.GetEnvironmentVariable("TOOTNOTE_DRAWN_TITLEBAR") == "1")
         {
             ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
             ExtendClientAreaToDecorationsHint = true;
         }
         UpdateChrome();
+        Opened += (_, _) => Dispatcher.UIThread.Post(HideDrawnTitle, DispatcherPriority.Loaded);
+    }
+
+    private static readonly HashSet<string> DrawnTitleParts = new() { "PART_TitlePresenter", "PART_TitleTextPanel", "PART_Icon", "PART_FullScreenButton" };
+
+    /// <summary>
+    /// Belt and braces for the App.axaml styles: find the drawn title bar's title, icon and full-screen button
+    /// wherever Avalonia hosts them (above the window) and hide them. Runs again when the window state changes,
+    /// because the decorations are rebuilt then.
+    /// </summary>
+    private void HideDrawnTitle()
+    {
+        Visual? top = this;
+        while (top.GetVisualParent() is { } parent) top = parent;
+        foreach (var v in top.GetVisualDescendants())
+            if (v is Control c && c.Name is { } name && DrawnTitleParts.Contains(name) && c.IsVisible) c.IsVisible = false;
     }
 
     private WindowState _beforeFullScreen = WindowState.Normal;
@@ -57,7 +76,10 @@ public partial class MainWindow : Window
         base.OnPropertyChanged(change);
         if (change.Property == IsExtendedIntoWindowDecorationsProperty || change.Property == WindowStateProperty
             || change.Property == OffScreenMarginProperty)
+        {
             UpdateChrome();
+            Dispatcher.UIThread.Post(HideDrawnTitle, DispatcherPriority.Loaded);
+        }
     }
 
     private void UpdateChrome()
