@@ -23,6 +23,17 @@ public partial class IdentifyView : UserControl
         InitializeComponent();
         SizeChanged += (_, e) => ApplyLayout(e.NewSize);
         UpdateRange(false);
+        DataContextChanged += (_, _) =>
+        {
+            if (Vm is { } vm) vm.PropertyChanged += (_, e) =>
+            {
+                // compact keyboard: follow a chord played on the MIDI keyboard to its octave
+                if (e.PropertyName != nameof(IdentifyViewModel.BassMidi) || !OctaveNav.IsVisible || vm.BassMidi is not int bass) return;
+                if (bass >= _octaveLow && bass < _octaveLow + 12) return;
+                _octaveLow = Math.Clamp(bass / 12 * 12, 48, 72);
+                UpdateRange(true);
+            };
+        };
     }
 
     protected override Size MeasureOverride(Size availableSize)

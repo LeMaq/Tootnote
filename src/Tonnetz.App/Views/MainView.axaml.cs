@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 using Tonnetz.App.ViewModels;
 
 namespace Tonnetz.App.Views;
@@ -93,15 +94,90 @@ public partial class MainView : UserControl
 
     private void HookViewModel()
     {
-        if (_vm is not null) _vm.PropertyChanged -= OnViewModelChanged;
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged -= OnViewModelChanged;
+            _vm.PanelsChanged -= OnPanelsChanged;
+            _vm.RevealRequested -= Reveal;
+            _vm.TourRequested -= StartTour;
+        }
         _vm = DataContext as MainViewModel;
-        if (_vm is not null) _vm.PropertyChanged += OnViewModelChanged;
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged += OnViewModelChanged;
+            _vm.PanelsChanged += OnPanelsChanged;
+            _vm.RevealRequested += Reveal;
+            _vm.TourRequested += StartTour;
+        }
         _layoutKey = null;
         InvalidateMeasure();
     }
 
+    private void OnPanelsChanged()
+    {
+        _layoutKey = null;
+        InvalidateMeasure();
+    }
+
+    /// <summary>Bring a panel into sight (phones and rails show one at a time).</summary>
+    public void Reveal(string target)
+    {
+        var page = target switch
+        {
+            "theory" => DeckPage.Theory, "keyboard" => DeckPage.Keyboard, "shape" => DeckPage.Shape, "key" => DeckPage.Key,
+            _ => (DeckPage?)null,
+        };
+        if (page is { } p && _deck.Contains(p)) ShowPage(p);
+    }
+
+    // ───────────────────────── tour ─────────────────────────
+
+    private int _tourStep = -1;
+    private List<(Func<Control?> Target, string Title, string Text)>? _tour;
+
+    public void StartTour()
+    {
+        HideFlyouts();
+        _tour = new()
+        {
+            (() => TopBarControls, "Your instrument", "Guitar, bass or piano, with any tuning. Everything else follows it."),
+            (() => ProgressionWidget, "Your progression", "Tap a bar to select it, double-tap to replace it, + to add. The colours show each chord’s job."),
+            (() => PlayButton, "Play it", "Hear it with the tempo and rhythm you like; the chords scroll by so you can play along."),
+            (() => TheoryWidget.IsEffectivelyVisible ? TheoryWidget : NavBar, "Understand it", "What the chord is made of, what can come next, and the circle of fifths."),
+            (() => LearnButton, "Learn", "Turn this on and every ? explains the idea behind what you see — with the math."),
+            (() => ViewButton, "Your way", "Level, language, which panels you see, the knowledge test and this tour."),
+        };
+        _tourStep = -1;
+        Tour.NextClicked -= NextTourStep; Tour.NextClicked += NextTourStep;
+        Tour.SkipClicked -= EndTour; Tour.SkipClicked += EndTour;
+        NextTourStep();
+    }
+
+    private void NextTourStep()
+    {
+        if (_tour is null) return;
+        while (++_tourStep < _tour.Count)
+        {
+            var target = _tour[_tourStep].Target();
+            if (target is null || !target.IsEffectivelyVisible || target.Bounds.Width < 1) continue;
+            var origin = target.TranslatePoint(new Point(0, 0), this) ?? new Point(0, 0);
+            var (_, title, text) = _tour[_tourStep];
+            Tour.Show(new Rect(origin, target.Bounds.Size), Localization.L.T(title), Localization.L.T(text), _tourStep + 1, _tour.Count);
+            return;
+        }
+        EndTour();
+    }
+
+    private void EndTour()
+    {
+        Tour.IsVisible = false;
+        _tour = null;
+    }
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // a dialog opened from inside a menu (View › Learn › Test, Sound › Keyboard › Identify): close the menu
+        if (e.PropertyName is nameof(MainViewModel.Overlay) or nameof(MainViewModel.Concept)) HideFlyouts();
         if (e.PropertyName is nameof(MainViewModel.ToneRows) or nameof(MainViewModel.Completions)) SplitChordPage();
         if (e.PropertyName is nameof(MainViewModel.IsFretted) or nameof(MainViewModel.IsPiano))
         {
@@ -135,7 +211,8 @@ public partial class MainView : UserControl
         int bar = w < PhoneMaxWidth ? 0 : w < 1280 ? 1 : 2;
         bool tallStack = mode == LayoutMode.Stacked && h >= 1000;
         bool wideColumns = w >= 1600;
-        string key = $"{mode}|{fretted}|{split}|{pin}|{tallStack}|{bar}|{wideColumns}|{_captionReserve}";
+        bool showKey = _vm?.ShowKeyPanel ?? true, showTheory = _vm?.ShowTheoryPanel ?? true;
+        string key = $"{mode}|{fretted}|{split}|{pin}|{tallStack}|{bar}|{wideColumns}|{_captionReserve}|{showKey}|{showTheory}";
         if (key == _layoutKey) return;
         _layoutKey = key;
         Mode = mode;
@@ -146,6 +223,7 @@ public partial class MainView : UserControl
         foreach (var c in Widgets) { c.IsVisible = false; Place(c, 0, 0); }
         Body.Margin = new Thickness(mode == LayoutMode.Phone ? 10 : 12);
         OverlayContent.Margin = new Thickness(mode is LayoutMode.Phone or LayoutMode.Side ? 8 : 24);
+        ConceptContent.Margin = OverlayContent.Margin;
         var deck = new List<DeckPage>();
         int deckRow = 0, deckCol = 0, deckColSpan = 1;
 
@@ -154,14 +232,15 @@ public partial class MainView : UserControl
             case LayoutMode.Workstation:
             {
                 string sw = wideColumns ? "380" : "340", tw = wideColumns ? "380" : "330";
-                Body.ColumnDefinitions = new ColumnDefinitions($"{sw},*,{tw}");
-                Show(KeyWidget, 0, 0);
-                Show(ProgressionWidget, 0, 1, 1, 2);
+                Body.ColumnDefinitions = new ColumnDefinitions(showTheory ? $"{sw},*,{tw}" : $"{sw},*");
+                int cols = showTheory ? 3 : 2;
+                if (showKey) { Show(KeyWidget, 0, 0); Show(ProgressionWidget, 0, 1, 1, cols - 1); }
+                else Show(ProgressionWidget, 0, 0, 1, cols);
                 if (split || !fretted)
                 {
                     Body.RowDefinitions = new RowDefinitions(fretted ? "Auto,*,Auto" : "Auto,*");
                     Show(ShapeWidget, 1, 0, fretted ? 2 : 1);
-                    Show(TheoryWidget, 1, 2, fretted ? 2 : 1);
+                    if (showTheory) Show(TheoryWidget, 1, 2, fretted ? 2 : 1);
                     Show(KeyboardWidget, 1, 1);
                     if (fretted) Show(NeckWidget, 2, 1);
                 }
@@ -169,7 +248,7 @@ public partial class MainView : UserControl
                 {
                     Body.RowDefinitions = new RowDefinitions("Auto,Auto,*");
                     Show(ShapeWidget, 1, 0, 2);
-                    Show(TheoryWidget, 1, 2, 2);
+                    if (showTheory) Show(TheoryWidget, 1, 2, 2);
                     Show(NavBar, 1, 1);
                     deck.AddRange(new[] { DeckPage.Keyboard, DeckPage.Neck });
                     (deckRow, deckCol) = (2, 1);
@@ -182,9 +261,10 @@ public partial class MainView : UserControl
                 Body.ColumnDefinitions = new ColumnDefinitions("*,*");
                 Body.RowDefinitions = new RowDefinitions(fretted ? "Auto,Auto,3*,Auto,2*" : "Auto,Auto,3*,2*");
                 Show(ProgressionWidget, 0, 0, 1, 2);
-                Show(KeyWidget, 1, 0);
-                Show(ShapeWidget, 2, 0);
-                Show(TheoryWidget, 1, 1, 2);
+                int span = showTheory ? 1 : 2;
+                if (showKey) { Show(KeyWidget, 1, 0, 1, span); Show(ShapeWidget, 2, 0, 1, span); }
+                else Show(ShapeWidget, 1, 0, 2, span);
+                if (showTheory) Show(TheoryWidget, 1, 1, 2);
                 if (fretted)
                 {
                     Show(NavBar, 3, 0, 1, 2);
@@ -198,8 +278,8 @@ public partial class MainView : UserControl
                 // a navigation rail on the left of the shared place (Material's medium-width pattern)
                 Body.ColumnDefinitions = new ColumnDefinitions(pin ? $"{RailWidth},330,*" : $"{RailWidth},190,*");
                 Body.RowDefinitions = new RowDefinitions("Auto,*");
-                Show(KeyWidget, 0, 0, 1, 2);
-                Show(ProgressionWidget, 0, 2);
+                if (showKey) { Show(KeyWidget, 0, 0, 1, 2); Show(ProgressionWidget, 0, 2); }
+                else Show(ProgressionWidget, 0, 0, 1, 3);
                 Show(NavBar, 1, 0);
                 if (pin)
                 {
@@ -213,7 +293,7 @@ public partial class MainView : UserControl
                 }
                 deck.Add(DeckPage.Keyboard);
                 if (fretted) deck.Add(DeckPage.Neck);
-                deck.Add(DeckPage.Theory);
+                if (showTheory) deck.Add(DeckPage.Theory);
                 break;
 
             case LayoutMode.Side:
@@ -221,13 +301,13 @@ public partial class MainView : UserControl
                 Body.RowDefinitions = new RowDefinitions("*");
                 Show(ProgressionWidget, 0, 0);
                 Show(NavBar, 0, 1);
-                deck.Add(DeckPage.Key);
+                if (showKey) deck.Add(DeckPage.Key);
                 if (pin) Show(ShapeWidget, 0, 2);
                 else deck.Add(DeckPage.Shape);
                 (deckRow, deckCol) = (0, pin ? 3 : 2);
                 deck.Add(DeckPage.Keyboard);
                 if (fretted) deck.Add(DeckPage.Neck);
-                deck.Add(DeckPage.Theory);
+                if (showTheory) deck.Add(DeckPage.Theory);
                 break;
 
             default:   // phone
@@ -236,9 +316,10 @@ public partial class MainView : UserControl
                 Show(ProgressionWidget, 0, 0);
                 Show(NavBar, 2, 0);
                 (deckRow, deckCol) = (1, 0);
-                deck.AddRange(new[] { DeckPage.Key, DeckPage.Shape, DeckPage.Keyboard });
+                if (showKey) deck.Add(DeckPage.Key);
+                deck.AddRange(new[] { DeckPage.Shape, DeckPage.Keyboard });
                 if (fretted) deck.Add(DeckPage.Neck);
-                deck.Add(DeckPage.Theory);
+                if (showTheory) deck.Add(DeckPage.Theory);
                 break;
         }
 
@@ -306,6 +387,11 @@ public partial class MainView : UserControl
         }
         // the tuning box takes what is left (up to 300 px); labels go first when space is short
         IdentifyLabel.IsVisible = bar == 2;
+        LearnLabel.IsVisible = bar == 2;
+        // phones: the name is on the launcher already; the lens switch is in the View menu
+        BrandText.IsVisible = bar > 0;
+        LearnButton.IsVisible = bar > 0;
+        ViewLabel.IsVisible = bar == 2;
         StageLabel.IsVisible = bar == 2;
         PlayLabel.IsVisible = bar == 2;
         TempoLabel.IsVisible = bar >= 1;
@@ -427,13 +513,25 @@ public partial class MainView : UserControl
     private void ArrangeProgressionHeader(double width)
     {
         double chip = KeyChip.IsVisible ? 140 : 0;
-        bool wide = width >= 700 + chip, narrow = width < 470 + chip;
-        ProgressionHeader.ColumnDefinitions = new ColumnDefinitions(narrow ? "*" : "*,Auto");
-        Place(Toolbar, narrow ? 1 : 0, narrow ? 0 : 1);
-        Toolbar.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        ToolbarExtra.IsVisible = wide;
-        ReplaceButton.IsVisible = !narrow;
-        MoreButton.IsVisible = !wide;
+        // the title row: label + ? + pager; the label gives way first
+        ProgressionTitleRow.Children[0].MaxWidth = Math.Max(60, width - 28 - 150);
+        int state = width >= 700 + chip ? 0 : width < 470 + chip ? 2 : 1;      // 0 wide, 1 medium, 2 narrow
+        // translations change the widths: step down while the toolbar does not fit beside the title
+        for (; ; state++)
+        {
+            bool wide = state == 0, narrow = state >= 2;
+            ProgressionHeader.ColumnDefinitions = new ColumnDefinitions(narrow ? "*" : "*,Auto");
+            Place(Toolbar, narrow ? 1 : 0, narrow ? 0 : 1);
+            Toolbar.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            ToolbarExtra.IsVisible = wide;
+            ReplaceButton.IsVisible = !narrow;
+            MoreButton.IsVisible = !wide;
+            AddLabel.IsVisible = state < 3 && !(narrow && width < 400);
+            KeyChipText.MaxWidth = state < 4 ? 120 : 64;
+            Toolbar.Measure(Size.Infinity);
+            double room = narrow ? width - 34 : width - 34 - 200;
+            if (Toolbar.DesiredSize.Width <= room || state >= 4) break;
+        }
     }
 
     /// <summary>
@@ -511,5 +609,11 @@ public partial class MainView : UserControl
     {
         if (sender is Button { DataContext: PianoVoicingItem item } && DataContext is MainViewModel vm)
             vm.SelectedPianoVoicing = item;
+    }
+
+    private void HideFlyouts()
+    {
+        foreach (var b in this.GetVisualDescendants().OfType<Button>())
+            if (b.Flyout is { IsOpen: true } f) f.Hide();
     }
 }

@@ -4,6 +4,8 @@ using Tonnetz.App.Controls;
 using Tonnetz.App.Theme;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 /// <summary>
@@ -20,6 +22,35 @@ public partial class IdentifyViewModel : ObservableObject
     {
         _main = main;
         foreach (var m in new[] { 55, 60, 64 }) _midis.Add(m); // G3 C4 E4 — the example from the brief
+        Update(fromKeys: true);
+        _main.MidiChanged += OnMidi;
+        Subtitle = main.MidiDevice is not null
+            ? L.T("Play the chord on your keyboard, or tap the keys. The lowest note is the bass.")
+            : L.T("Tap the keys you played. The lowest note is the bass.");
+    }
+
+    public string Subtitle { get; }
+
+    /// <summary>A chord played on the MIDI keyboard replaces the keys (moved by octaves into the range shown).</summary>
+    private void OnMidi()
+    {
+        if (!ReferenceEquals(_main.Overlay, this)) { _main.MidiChanged -= OnMidi; return; }
+        SetFromKeyboard(_main.MidiChord);
+    }
+
+    public void SetFromKeyboard(IReadOnlyList<int> keys)
+    {
+        if (keys.Count == 0) return;
+        int shift = 0;
+        while (keys[0] + shift < LowMidi) shift += 12;
+        while (keys[0] + shift > LowMidi + 11) shift -= 12;
+        _midis.Clear();
+        foreach (int k in keys)
+        {
+            int m = k + shift;
+            while (m > HighMidi) m -= 12;       // a wide voicing folds into the three octaves
+            _midis.Add(m);
+        }
         Update(fromKeys: true);
     }
 
@@ -104,7 +135,7 @@ public partial class IdentifyViewModel : ObservableObject
         }
         catch (FormatException)
         {
-            Hint = $"Can't read \"{value}\". Write notes like: G C E or Bb D F A";
+            Hint = L.F("Can’t read “{0}”. Write notes like: G C E or Bb D F A", value);
         }
     }
 
@@ -122,7 +153,7 @@ public partial class IdentifyViewModel : ObservableObject
             Typed = string.Join(" ", pitches.Select(p => p.Note.Name));
             _syncing = false;
         }
-        Played = pitches.Count == 0 ? "Nothing yet" : string.Join("  ", pitches.Select(p => p.Name));
+        Played = pitches.Count == 0 ? L.T("Nothing yet") : string.Join("  ", pitches.Select(p => p.Name));
         BassMidi = pitches.Count > 0 ? pitches[0].Midi : null;
 
         var matches = pitches.Count >= 2 ? ChordIdentifier.Identify(pitches, max: 6) : Array.Empty<ChordMatch>();
@@ -130,7 +161,7 @@ public partial class IdentifyViewModel : ObservableObject
         {
             _top = null;
             HasResult = false;
-            Hint = pitches.Count < 2 ? "Tap at least two notes (or type them)." : "These notes don't form a chord the catalog knows.";
+            Hint = pitches.Count < 2 ? L.T("Tap at least two notes (or type them).") : L.T("These notes don’t form a chord the catalog knows.");
             Marks = pitches.Select(p => new KeyMark(p.Midi, p.Note.Name, Palette.Other)).ToList();
             OtherMatches = Array.Empty<MatchItem>();
             AddOne = Array.Empty<AddNoteItem>();
@@ -159,6 +190,6 @@ public partial class IdentifyViewModel : ObservableObject
         AddOne = ChordIdentifier.Completions(pitches.Select(p => p.Note).ToList(), maxAdded: 1, max: 6)
             .Select(c => new AddNoteItem(c)).ToList();
         HasAddOne = AddOne.Count > 0;
-        AddOneEmptyText = $"No chord in the catalog adds just one note to these {pitches.Select(p => p.Note.PitchClass).Distinct().Count()} notes.";
+        AddOneEmptyText = L.F("No chord in the catalog adds just one note to these {0} notes.", pitches.Select(p => p.Note.PitchClass).Distinct().Count());
     }
 }

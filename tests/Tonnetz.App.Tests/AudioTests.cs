@@ -11,7 +11,7 @@ namespace Tonnetz.App.Tests;
 public class AudioTests
 {
     private const int Rate = 48000;
-    private static readonly Lazy<SoundFont> Font = new(() =>
+    internal static readonly Lazy<SoundFont> Font = new(() =>
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Tonnetz.slnx"))) dir = dir.Parent;
@@ -247,5 +247,43 @@ public class AudioTests
         engine.StopAll();
         engine.RenderOffline(0.01);
         Assert.Equal(0, engine.HeldCount(Channels.Guitar, 55));
+    }
+}
+
+public class OutputLevelTests
+{
+    private static (double Peak, double Rms) Level(int channel, int[] keys, float volume, double strumMs = 0)
+    {
+        var e = new SoundEngine(AudioTests.Font.Value, 48000) { Gain = volume };
+        e.PlayOnce(Arranger.Chord(keys, channel, strumMs));
+        var (l, r) = e.RenderOffline(2.0);
+        double peak = 0, sum = 0;
+        for (int i = 0; i < l.Length; i++) { peak = Math.Max(peak, Math.Max(Math.Abs(l[i]), Math.Abs(r[i]))); sum += l[i] * l[i] + r[i] * r[i]; }
+        return (20 * Math.Log10(peak), 20 * Math.Log10(Math.Sqrt(sum / (2 * l.Length))));
+    }
+
+    [Fact]
+    public void Default_volume_is_loud_enough_for_a_phone()
+    {
+        // default volume (80 %): a piano triad peaks between −6 and −1 dBFS; before the make-up gain it was −19.8
+        var (peak, _) = Level(0, new[] { 48, 60, 64, 67 }, 0.8f);
+        Assert.InRange(peak, -6, -0.99);
+        // a single note is well above the old −27.8 dBFS
+        Assert.True(Level(0, new[] { 60 }, 0.8f).Peak > -12);
+    }
+
+    [Fact]
+    public void Nothing_ever_goes_over_the_ceiling()
+    {
+        // 12 notes at full volume, struck at once on three channels: the limiter holds −1 dBFS
+        var e = new SoundEngine(AudioTests.Font.Value, 48000) { Gain = 1f };
+        e.PlayOnce(Arranger.Chord(new[] { 36, 43, 48, 52, 55, 60, 64, 67, 72, 76, 79, 84 }, 0, 0, velocity: 127));
+        e.PlayOnce(Arranger.Chord(new[] { 40, 47, 52, 56, 59, 64 }, 1, 0, velocity: 127));
+        e.PlayOnce(Arranger.Chord(new[] { 28, 36 }, 2, 0, velocity: 127));
+        var (l, r) = e.RenderOffline(1.5);
+        float max = 0;
+        for (int i = 0; i < l.Length; i++) max = Math.Max(max, Math.Max(Math.Abs(l[i]), Math.Abs(r[i])));
+        Assert.True(max <= SoundEngine.Ceiling + 1e-6f, $"peak {20 * Math.Log10(max):0.00} dBFS");
+        Assert.True(e.LimiterReductionDb < 0);   // it really was limiting
     }
 }

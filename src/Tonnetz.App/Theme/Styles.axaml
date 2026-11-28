@@ -80,6 +80,10 @@
     <Style Selector="TextBlock.trim">
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
+    <!-- translations vary in length: text inside buttons and tabs shortens with "…" instead of spilling out -->
+    <Style Selector="Button TextBlock, RadioButton TextBlock, ToggleButton TextBlock, CheckBox TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
 
     <!-- Buttons -->
     <Style Selector="Button.ghost">
@@ -190,6 +194,30 @@
     </Style>
 
     <!-- Progression card, alternates, list rows: a surface button with a selected state -->
+    <!-- test answers -->
+    <Style Selector="Button.quizoption.right /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#1E4D3A" />
+        <Setter Property="BorderBrush" Value="{x:Static theme:Palette.TonicBrush}" />
+    </Style>
+    <Style Selector="Button.quizoption.wrong /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#4D1E26" />
+        <Setter Property="BorderBrush" Value="#E5304A" />
+    </Style>
+
+    <!-- the Learn lens "?" -->
+    <Style Selector="Button.helpbadge">
+        <Setter Property="Background" Value="{x:Static theme:Palette.AccentBrush}" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.helpbadge:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{x:Static theme:Palette.TextBrush}" />
+    </Style>
+
     <!-- chord lab rows: two lines, one on short screens -->
     <Style Selector="Button.labitem">
         <Setter Property="MinHeight" Value="48" />

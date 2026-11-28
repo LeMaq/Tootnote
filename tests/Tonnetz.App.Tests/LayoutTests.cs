@@ -303,6 +303,21 @@ public class LayoutTests
         AssertClean(window, "sound_sounds");
         Assert.True(view.Bounds.Height <= 520, $"sounds tab is {view.Bounds.Height:0} px tall");
         window.Close();
+
+        // the keyboard tab, with two keyboards plugged in and a chord being held
+        var fake = new FakeMidiInput();
+        var kb = new Tonnetz.App.Audio.MidiKeyboard(() => fake, null);
+        vm = new MainViewModel(new ProgressionStore(null), null, kb);
+        view = new SoundSettingsView();
+        window = new Window { DataContext = vm, Width = 344, Height = 520, Content = view };
+        window.Show();
+        view.FindControl<RadioButton>("TabMidi")!.IsChecked = true;
+        fake.Send(0x90, 48, 80, 0x90, 55, 80, 0x90, 64, 80, 0x90, 71, 80, 0x90, 74, 80);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Settle(window);
+        AssertClean(window, "sound_midi");
+        Assert.True(view.Bounds.Height <= 520, $"keyboard tab is {view.Bounds.Height:0} px tall");
+        window.Close();
     }
 
     /// <summary>The play-along view at rest (NOW + NEXT fully shown) and in the middle of a change, at every size.</summary>

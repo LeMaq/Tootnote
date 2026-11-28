@@ -1,13 +1,13 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
-title Tonnetz - build Android app
+title Tootnote - build Android app
 cd /d "%~dp0"
 set "NOPAUSE="
 if /i "%~1"=="nopause" set "NOPAUSE=1"
 
 echo.
 echo  ============================================
-echo   Tonnetz - Android build  (Tonnetz.apk)
+echo   Tootnote - Android build  (Tootnote.apk)
 echo  ============================================
 echo.
 
@@ -68,8 +68,14 @@ set "KS=%~dp0signing\tonnetz.keystore"
 set "KSPASSFILE=%~dp0signing\password.txt"
 if not exist "%KS%" (
   if not exist "%~dp0signing" mkdir "%~dp0signing"
-  set "KSPASS=tz!RANDOM!!RANDOM!!RANDOM!!RANDOM!!RANDOM!!RANDOM!"
-  "%JDK%\bin\keytool.exe" -genkeypair -keystore "%KS%" -storetype PKCS12 -alias tonnetz -keyalg RSA -keysize 2048 -validity 10000 -storepass !KSPASS! -keypass !KSPASS! -dname "CN=Tonnetz, O=Tonnetz, C=PT" >nul 2>&1
+  rem 32 characters from the OS cryptographic generator (%%RANDOM%% is time-seeded and guessable).
+  set "KSPASS="
+  for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).Replace('+','x').Replace('/','y')"`) do set "KSPASS=%%p"
+  if not defined KSPASS (
+    echo        Could not generate a password for the signing key.
+    goto :fail
+  )
+  "%JDK%\bin\keytool.exe" -genkeypair -keystore "%KS%" -storetype PKCS12 -alias tonnetz -keyalg RSA -keysize 2048 -validity 10000 -storepass:env KSPASS -keypass:env KSPASS -dname "CN=Tootnote, O=Tootnote, C=PT" >nul 2>&1
   if errorlevel 1 (
     echo        Could not create the signing key with keytool.
     goto :fail
@@ -110,7 +116,7 @@ rem ---- 5. Copy -----------------------------------------------------------
 echo  [5/5] Copying to the publish folder...
 set "OUT=%~dp0publish"
 if not exist "%OUT%" mkdir "%OUT%"
-copy /y "%STAGE%\com.tonnetz.app-Signed.apk" "%OUT%\Tonnetz.apk" >nul
+copy /y "%STAGE%\com.tootnote.app-Signed.apk" "%OUT%\Tootnote.apk" >nul
 if errorlevel 1 (
   echo        Could not find the signed APK in !STAGE!
   goto :fail
@@ -118,7 +124,7 @@ if errorlevel 1 (
 rmdir /s /q "%STAGE%" 2>nul
 
 echo.
-echo  Done:  %OUT%\Tonnetz.apk
+echo  Done:  %OUT%\Tootnote.apk
 echo  Copy it to the phone and open it (allow "install unknown apps" once),
 echo  or connect the phone with USB debugging on and let this script install it.
 
@@ -128,15 +134,15 @@ if not defined NOPAUSE if exist "%ADB%" (
   "%ADB%" devices 2>nul | findstr /r /c:"device$" >nul
   if not errorlevel 1 (
     echo.
-    choice /c YN /n /t 20 /d N /m "  A phone is connected over USB. Install Tonnetz on it now? [Y/N] "
+    choice /c YN /n /t 20 /d N /m "  A phone is connected over USB. Install Tootnote on it now? [Y/N] "
     if not errorlevel 2 (
-      "%ADB%" install -r "%OUT%\Tonnetz.apk"
+      "%ADB%" install -r "%OUT%\Tootnote.apk"
     )
   )
 )
 
 if not defined NOPAUSE (
-  start "" explorer /select,"%OUT%\Tonnetz.apk"
+  start "" explorer /select,"%OUT%\Tootnote.apk"
   echo.
   pause
 )
@@ -160,7 +166,7 @@ rem =======================================================================
 :publish
 call :trim_paths
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
-dotnet publish "%PROJ%" -c Release -f net10.0-android -o "%STAGE%" -v:minimal -nologo -p:AndroidSdkDirectory="%SDK%" -p:JavaSdkDirectory="%JDK%" -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="%KS%" -p:AndroidSigningKeyAlias=tonnetz -p:AndroidSigningStorePass=!KSPASS! -p:AndroidSigningKeyPass=!KSPASS! !VERPROP!
+dotnet publish "%PROJ%" -c Release -f net10.0-android -o "%STAGE%" -v:minimal -nologo -p:AndroidSdkDirectory="%SDK%" -p:JavaSdkDirectory="%JDK%" -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="%KS%" -p:AndroidSigningKeyAlias=tonnetz -p:AndroidSigningStorePass=env:KSPASS -p:AndroidSigningKeyPass=env:KSPASS !VERPROP!
 exit /b %errorlevel%
 
 :install_deps

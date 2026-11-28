@@ -1,0 +1,14 @@
+name: Bug report
+description: Something doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What you did, what you expected, what you saw. A screenshot helps a lot." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version, description: "View › About (e.g. 0.6.0)" }
+  - type: dropdown
+    attributes:
+      label: Platform
+      options: [Windows, Android phone, Android tablet, Linux, macOS]
+    validations: { required: true }

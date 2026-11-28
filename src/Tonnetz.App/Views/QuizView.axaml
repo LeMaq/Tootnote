@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.QuizView"
+             x:DataType="vm:QuizViewModel"
+             x:Name="Quiz">
+    <Border Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="820" MaxHeight="720" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+            <Border BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="18,10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Title}" Classes="head trim" FontSize="20" />
+                        <TextBlock Classes="muted trim" IsVisible="{Binding IsAsking}">
+                            <Run Text="{Binding Progress}" />
+                            <Run Text="  ·  " />
+                            <Run Text="{Binding ConceptTitle}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" AutomationProperties.Name="{l:T 'Close'}"
+                            VerticalAlignment="Top"><c:StrokeIcon Kind="close" /></Button>
+                </Grid>
+            </Border>
+
+            <!-- asking -->
+            <Grid x:Name="AskGrid" Grid.Row="1" Margin="18,12" RowDefinitions="Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsAsking}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <c:TootView x:Name="QuizToot" Mood="{Binding Mood}" Width="70" Height="84" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Prompt}" Classes="head wrap" FontSize="19" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="ghost" Command="{Binding ReplayCommand}" IsVisible="{Binding IsEar}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{l:T 'Play again'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="play" Width="15" Height="15" /><TextBlock Text="{l:T 'Again'}" /></StackPanel>
+                    </Button>
+                </Grid>
+                <ItemsControl x:Name="OptionList" Grid.Row="1" ItemsSource="{Binding Options}" VerticalAlignment="Top">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:EvenGrid x:Name="OptionGrid" Columns="2" Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:QuizOption">
+                            <Button Classes="surface quizoption" Classes.right="{Binding IsRight}" Classes.wrong="{Binding IsWrong}"
+                                    MinHeight="50" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Command="{Binding #Quiz.((vm:QuizViewModel)DataContext).AnswerCommand}" CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Text}" Classes="wrap" FontSize="15" FontWeight="SemiBold" Margin="12,6" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Grid.Row="2" Background="{x:Static theme:Palette.Panel2Brush}" CornerRadius="10" Padding="14,10" IsVisible="{Binding IsAnswered}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{Binding Feedback}" Classes="head wrap" FontSize="16" />
+                            <TextBlock Text="{Binding Explanation}" Classes="wrap" FontSize="13" Foreground="{x:Static theme:Palette.MutedBrush}" />
+                        </StackPanel>
+                        <StackPanel x:Name="FeedbackActions" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Classes="ghost" Content="{l:T 'Learn about this'}" Command="{Binding LearnAboutCommand}" />
+                            <Button Classes="primary" Content="{l:T 'Next'}" Command="{Binding NextCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- results -->
+            <Grid Grid.Row="1" Margin="18,12" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" IsVisible="{Binding IsDone}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <c:TootView Mood="Cheer" Width="70" Height="84" />
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Verdict}" Classes="head wrap" FontSize="18" />
+                        <TextBlock Text="{Binding LearnNextText}" Classes="wrap" Foreground="{x:Static theme:Palette.AccentBrush}" />
+                    </StackPanel>
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{l:T 'BY CONCEPT'}" Classes="label" VerticalAlignment="Center" />
+                    <c:Pager Grid.Column="1" Target="{Binding #ResultList}" />
+                </Grid>
+                <c:PagedItems x:Name="ResultList" Grid.Row="2" ItemsSource="{Binding Results}" Columns="2" MinColumnWidth="240" Spacing="6">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:QuizResult">
+                            <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="8" MinHeight="26">
+                                <TextBlock Text="{Binding Title}" Classes="trim" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Height="8" CornerRadius="4" Background="{x:Static theme:Palette.Panel2Brush}" VerticalAlignment="Center">
+                                    <Border Width="{Binding BarWidth}" HorizontalAlignment="Left" CornerRadius="4" Background="{x:Static theme:Palette.AccentBrush}" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding Score}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+                <WrapPanel Grid.Row="3" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+                    <Button Classes="ghost" Content="{l:T 'Close'}" Command="{Binding CloseCommand}" />
+                    <Button Classes="ghost" Content="{l:T 'Open the next concept'}" Command="{Binding OpenLearnNextCommand}" />
+                    <Button Classes="primary" Content="{l:T 'Use this level'}" Command="{Binding UseLevelCommand}" IsVisible="{Binding CanApplyLevel}" />
+                </WrapPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

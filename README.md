@@ -1,27 +1,77 @@
-# Tonnetz
+<p align="center">
+  <img src="docs/brand/banner.png" alt="Tootnote — see, hear and understand chords. Toot the mascot beside the app on a desktop and a phone." width="100%">
+</p>
 
-The successor to **Improv Masters**: a chord, scale and harmony workstation for guitar, bass and piano,
-built as a real app for Windows and Android (phone and tablet, portrait and landscape).
+<p align="center">
+  <a href="https://github.com/LeMaq/Tootnote/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/LeMaq/Tootnote?style=flat-square&color=F4B740&labelColor=161A21"></a>
+  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-6CB8FF?style=flat-square&labelColor=161A21"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/Windows%20·%20Android%20·%20Linux%20·%20macOS-D5DAE3?style=flat-square&labelColor=161A21">
+  <img alt="11 languages" src="https://img.shields.io/badge/languages-11-B69CFF?style=flat-square&labelColor=161A21">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-479%20passing-4FD18B?style=flat-square&labelColor=161A21">
+</p>
 
-By **Rafael Maquiné Lopes** ([portfolio](https://lemaq.github.io)). Built with AI-assisted development: Claude writes the code; I set the requirements and UX rules, direct the work and test every build.
+<p align="center">
+  <b>A chord, scale and harmony workstation for guitar, bass and piano</b> — every chord on any tuning, voicings,
+  keys and modes, a play-along stage, ear training and a friendly guide (Toot) for beginners.<br>
+  Free and open source. No ads, no account, no network.
+</p>
 
-The name comes from the *Tonnetz* ("tone network"), Euler's 1739 lattice in which every note sits next to its
-fifths and thirds. It's the map of how harmony actually connects, and this app is built on the same idea:
+## Download
+
+| | |
+|---|---|
+| **Windows** 10 / 11 | [`Tootnote-…-windows-x64.exe`](https://github.com/LeMaq/Tootnote/releases/latest) — one file, nothing to install |
+| **Android** 6+ (phone, tablet) | [`Tootnote-…-android.apk`](https://github.com/LeMaq/Tootnote/releases/latest) |
+| **Linux** x64 | [`Tootnote-…-linux-x64.tar.gz`](https://github.com/LeMaq/Tootnote/releases/latest) — unpack, run `./Tootnote` |
+| **macOS** 12+ (Apple silicon / Intel) | [`Tootnote-…-macos-arm64.zip` / `-x64.zip`](https://github.com/LeMaq/Tootnote/releases/latest) — first launch: right-click › Open |
+
+Every file has its SHA-256 in `SHA256SUMS.txt` on the release page.
+
+## A look
+
+| Workstation | Phone | Play along |
+|---|---|---|
+| ![The main screen with a progression, the shape, piano and neck](docs/screenshots/desktop-guitar.png) | ![The phone layout, theory tab](docs/screenshots/phone-theory.png) | ![The play-along stage](docs/screenshots/play-along.png) |
+| **Learn with Toot** | **My progressions** | **Tuning and capo** |
+| ![The welcome screen with Toot](docs/screenshots/welcome.png) | ![Saved progressions and chord charts](docs/screenshots/library.png) | ![The tuning editor](docs/screenshots/tuning.png) |
+
+## What makes it different
+
+- **Computed, not typed in.** 70 chord formulas × any root, a parser for anything else (`C7♭9♯11♭13`), shapes
+  *searched* on the fretboard for any tuning, 51 scales, keys detected from the progression with reasons.
+- **Hear everything.** A built-in General MIDI synth (sample-accurate), rhythms, a play-along stage that shows the
+  next chord before it comes, a MIDI keyboard that is named as you play (`C3 G3 E4 B4 D5 → Cmaj9`).
+- **Theory that explains itself.** Chord lab (one note away, with P/L/R), approach chords, circle of fifths, mode
+  change of a whole progression, `?` cards with the maths (ratios, cents, Hz), an adaptive test with ear training.
+- **Made for every screen.** A fixed frame that never scrolls, laid out for desktops, tablets and phones in both
+  orientations — checked by a test that renders 273 screens at 10 sizes and fails on any overlap.
+- **11 languages**: English, Português (PT/BR), Español, Français, Deutsch, Italiano, Українська, Русский, 日本語, 中文.
+
+## About the project
+
+The successor to **Improv Masters**, built as a real app for Windows, Android, Linux and macOS.
+
+**The name** is Toot (the mascot: a note with arms, seen from the side) + note. The theory engine inside is still
+called *Tonnetz*, after Euler's 1739 "tone network", the lattice in which every note sits next to its fifths and
+thirds. It's the map of how harmony actually connects, and the app is built on the same idea:
 **everything is computed from intervals, nothing is typed in by hand.**
+
+Free and open source: **GPL-3.0** ([LICENSE](LICENSE)) · © 2026 Rafael Maquiné Lopes ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
 ## Why the rewrite
 
 The old app wasn't wrong about theory. tonal.js spelled its chords correctly. It failed on **content**:
 
-| Old app | Tonnetz |
+| Old app | Tootnote |
 |---|---|
 | 14 chords in a seed file | 70 chord formulas × any root, plus a parser that composes anything else (`C7♭9♯11♭13`) |
 | Guitar shapes typed in by hand, only for those 14 | Shapes **searched on the fretboard** for any chord on any tuning |
 | 7 diatonic modes | 51 scale types: all modes of major, melodic minor, harmonic minor, harmonic major, double harmonic; symmetric, pentatonic, blues, bebop |
 | Standard tuning only | 15 presets + any custom tuning (incl. re-entrant ukulele) |
-| No tests on content | 350 tests, including exhaustive ones (below) |
+| No tests on content | 479 tests, including exhaustive ones (below) |
 
-## Status: phase 3 (sound) + play-along + chord lab are in; device polish continues
+## Status: 0.6.0 — MIDI keyboards, saved progressions + chord charts, tuning editor + capo, Linux and macOS, louder sound
 
 ```
 src/Tonnetz.Theory/        the engine (no UI, no dependencies)
@@ -32,20 +82,24 @@ src/Tonnetz.App/           the Avalonia 12 UI: views, view models, custom-drawn 
                            PagedItems + Pager, EvenGrid, StrokeIcon, Logo
   ViewModels/              MainViewModel (workstation), ChordPickerViewModel, IdentifyViewModel
   Views/                   MainView, PlayAlongView, ChordPickerView, IdentifyView, SoundSettingsView, MainWindow
-src/Tonnetz.Desktop/       Windows host (Tonnetz.exe)
-src/Tonnetz.Android/       Android host (Tonnetz.apk) — not in Tonnetz.slnx, so the solution builds without the Android workload
+src/Tonnetz.Desktop/       Windows, Linux and macOS host (Tootnote.exe / Tootnote)
+src/Tonnetz.Android/       Android host (Tootnote.apk) — not in Tonnetz.slnx, so the solution builds without the Android workload
 src/Tonnetz.Cli/           command-line tool
-tests/Tonnetz.Theory.Tests 325 engine tests (incl. chord lab and approach chords)
-tests/Tonnetz.App.Tests    99 tests: the layout audit (incl. play-along and circle), behaviour, the sound engine measured
+tests/Tonnetz.Theory.Tests 329 engine tests (incl. chord lab, approach chords, mode change)
+tests/Tonnetz.App.Tests    134 tests: the layout audit (every dialog, level, lens, tour step and language), behaviour, sound
 ```
 
 ### Build it: double-click
 
 | Script | Makes | Notes |
 |---|---|---|
-| `build-exe.bat` | `publish\Tonnetz.exe` (~84 MB, 32 MB of it the SoundFont) | one self-contained file, runs on any 64-bit Windows 10/11 |
-| `build-apk.bat` | `publish\Tonnetz.apk` (~52 MB, same) | arm64 phones/tablets, Android 6+ |
+| `build-exe.bat` | `publish\Tootnote.exe` (~84 MB, 32 MB of it the SoundFont) | one self-contained file, runs on any 64-bit Windows 10/11 |
+| `build-apk.bat` | `publish\Tootnote.apk` (~52 MB, same) | arm64 phones/tablets, Android 6+ |
 | `build-all.bat` | both | prints ok/failed for each |
+| `build-linux-mac.sh` | `publish/Tootnote-<v>-linux-x64.tar.gz`, `…-macos-arm64.zip`, `…-macos-x64.zip` | on Linux, macOS or WSL; the macOS apps are ad-hoc signed only (see below) |
+
+Tagging a version (`git tag v0.6.0 && git push origin v0.6.0`) runs `.github/workflows/release.yml`: tests, all
+platforms, a signed APK plus a Google Play bundle without the donation link, SHA-256 checksums, as a draft release.
 
 What the scripts take care of:
 
@@ -67,7 +121,7 @@ What the scripts take care of:
 dotnet run --project src/Tonnetz.Desktop
 ```
 
-The session (progression, instrument, tuning, key) is saved to `%APPDATA%\Tonnetz\session.json`.
+The session (progression, instrument, tuning, key) is saved to `%APPDATA%\Tootnote\session.json` (an older `%APPDATA%\Tonnetz` folder is moved there on first start).
 
 ### The screen: a fixed frame of widgets, never a scrolling page
 
@@ -83,6 +137,16 @@ Shneiderman, Material's size classes) and the exact rules are in **[docs/UX.md](
 | ![](docs/screenshots/desktop-guitar.png) | ![](docs/screenshots/phone-theory.png) | ![](docs/screenshots/phone-landscape.png) |
 
 ### What it does
+- **My progressions** (folder icon on the progression): save the open progression under a name, open, delete
+  (asks once), start a new one. **As text**: copy it as a chord chart (`| Dm7 G7 | Cmaj7:8 |`, key and tempo on top),
+  paste one from anywhere (also a plain `C Am F G`), or share it (Android share sheet). The header shows the name,
+  with • when it changed since saving.
+- **MIDI keyboard** (Sound › Keyboard): USB keyboards on Windows, Android and Linux connect by themselves; what you
+  play sounds through the app (piano sound, sustain pedal; switch off for keyboards with speakers) and is named live
+  (`C3 G3 E4 B4 D5 → Cmaj9`). In *Identify*, playing a chord replaces the keys (moved by octaves into its range).
+- **Tuning editor and capo** (the sliders button by the tuning): change any string by semitones (it plays, with its
+  Hz), add a low or high string (3–8), name it; your tunings join the list for guitar or bass. Capo 0–12: shapes, the
+  neck and playback are shown from the capo, so capo 2 shows a D chord as the C shape.
 - **Progression**: cards with each chord's mini-diagram, Roman numeral and function colour. Replace, insert, duplicate,
   move, delete, change length (4 → 2 → 1 → 8 beats) and transpose the whole progression.
 - **Key**: detected live from the progression (with %, reasons, alternatives and modulations), or set by hand.
@@ -105,6 +169,27 @@ Shneiderman, Material's size classes) and the exact rules are in **[docs/UX.md](
 - **Chord picker**: roots on the circle of fifths, 70 chord types in 5 families, slash bass, or type any symbol.
 - **Identify notes**: tap keys or type notes → every reading with confidence, inversion, and "add one note".
 - **Sound** (see below): the progression with tempo, loop and click; every chord, shape, note and scale can be heard.
+- **Change the mode** (Key panel › Mode): *same home note* rebuilds every chord on its degree with the new mode's
+  notes (F Lydian → F Ionian: G/F → Gm/F, Em7 → Em7♭5); *same notes* keeps the chords and moves home (C Ionian →
+  A Aeolian). The home note is asked first, because F Lydian and C Ionian are the same seven notes. Secondary
+  dominants follow their target; extensions that would clash (a ♭9 over a chord tone) are flagged or left out.
+  ▶ Before / ▶ After to compare.
+- **Learning** — one concept map (17 concepts with prerequisites) drives everything:
+  - **? badges** (the *Learn* lens): open a card — *what it is*, *the math behind it* (ratios, cents, Hz),
+    *where it lives in Tootnote*, *Try it* (jumps there), and links to what comes before / after.
+  - **Levels**: Beginner / Player / Theory nerd are presets for the same switches (note names vs degrees,
+    Roman numerals, which theory tabs, P/L/R tags, the lens); every switch can still be changed in *View*.
+    *View* also hides/shows the Key and Theory panels (the frame re-lays itself out, still without scrolling).
+  - **Knowledge test** (optional): 12 adaptive questions built from the theory engine — theory, ear (intervals,
+    triads, sevenths, modes, played by the synth) and instrument — starting at Player level and moving up/down.
+    Results per concept, a suggested level, and *Learn next* (first unmastered concept whose prerequisites you
+    have). Practise any concept from its card. Kept on this device only.
+  - **Toot**, the mascot (Rafa's character), always drawn in profile — the note / upside-down-comma silhouette — in five moods; first-run welcome (language, level,
+    test / tour / start) and a 6-stop coach-mark tour, replayable from *View › Learn*.
+- **Languages**: English, Português (PT and BR), Español, Français, Deutsch, Italiano, Українська, Русский, 日本語,
+  中文 — switch any time in *View*. Everything the app writes is translated; names produced by the theory engine
+  (chord-quality names, scale names, key-detection reasons) are still English, and note names are letters
+  (C D E …; no Do Ré Mi / German H yet).
 - **Play along**: pressing Play opens a full-screen lane — the chord being played is big, the next one is already drawn
   in full beside it (below it on a phone), and the one after peeks in. In the last beat of each bar the next card glides
   into place, so the change is visible before it happens. Beat dots / "→ G7 in 2", a timeline of the whole progression
@@ -119,6 +204,8 @@ Shneiderman, Material's size classes) and the exact rules are in **[docs/UX.md](
 | Windows | WASAPI shared mode at the device's mix rate (no resampling), MMCSS "Pro Audio", IAudioClient3 low-latency when available, else 20 ms |
 | Android | `AudioTrack` float stereo at the device's native rate, low-latency mode (Android 8+), urgent-audio thread; output closes when the app is in the background |
 | Timing | sample-accurate: the engine splits each buffer at event times, so a note at beat *b* starts at sample round(*b* · 60 / BPM · rate) |
+| Linux / macOS | SDL2 (PipeWire / PulseAudio / ALSA, CoreAudio), float stereo at 48 kHz, 2048 frames (43 ms) queued |
+| Level | GeneralUser GS through MeltySynth peaks at −17.9 dBFS for a piano triad at full volume, ~20 dB under normal music (too quiet on phones). The output adds **+18 dB** and a **peak limiter** (ceiling −1 dBFS, instant attack, 120 ms release, stereo-linked): a triad at the default 80 % now peaks between −6 and −1 dBFS, and 20 notes struck at once never pass −1 dBFS |
 | Tuning | 12-TET; another reference pitch would be applied with 14-bit pitch bend (0.0244 cent steps) |
 
 What plays: **Play** in the top bar plays the progression from bar 1 (each bar's chosen shape/voicing, its length in
@@ -231,13 +318,27 @@ Median 0.3–1 ms per chord on a 6-string, and 0.6 ms to analyze a 16-chord prog
 - Every mode of the major scale in every key fits its parent's key signature exactly.
 - Standard shapes are found (x32010, 320003, 133211 …), and the familiar one is ranked first.
 
+## Licence
+
+Tootnote is free software under the **GNU General Public License v3** (GPL-3.0-only): you may use, study, share and
+change it; if you distribute a changed version, it has to stay under the GPL with its source. The author may also offer
+it under other terms (a paid edition, or a licence for a company), which is why outside contributions come with a
+[Contributor Licence Agreement](CLA.md). Third-party parts keep their own licences ([notices](THIRD-PARTY-NOTICES.md)).
+
+## Privacy, security, licences
+
+No network, no permissions, no accounts or analytics: see [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
+(how to report a vulnerability privately). Third-party code, fonts and sounds: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md);
+the app lists them under *View › About*.
+
 ## Roadmap
 
 - ~~Phase 2 — Desktop UI~~ done.
 - ~~Phase 3a — sound~~ done (see "Sound").
 - ~~Play-along, rhythms, chord lab, approach chords, circle of fifths~~ done.
-- **Next:** tuning on real devices (latency, touch), undo/redo + shortcuts, the custom-tuning editor and capo,
-  a whole-progression score, MIDI keyboard input for Identify, several saved progressions.
+- ~~MIDI keyboard, saved progressions + chord charts, tuning editor + capo, Linux + macOS~~ done (0.6).
+- **Next:** testing on real devices (latency, touch), undo/redo + shortcuts, engine names (chord qualities, scales)
+  in all languages, a local crash log, MIDI on macOS (CoreMIDI), a whole-progression score.
 
 Improv Masters features carried over: chord search + function filters, diatonic quick-add, progression editing
 (add / insert / replace / remove / duplicate / move / duration / transpose), key/mode/spelling, theory lens (spelling,

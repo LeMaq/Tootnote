@@ -73,6 +73,7 @@ public static class LayoutAudit
     {
         if (p.GetType() == typeof(Panel)) return;   // a plain Panel layers its children on purpose
         if (p is Tonnetz.App.Controls.PlayLane lane) { CheckLane(lane, findings); return; }
+        if (p is Tonnetz.App.Controls.TourLayer) return;            // the dim layer is under the bubble on purpose
         var kids = p.Children.Where(k => k.IsVisible && k.Bounds.Width > 0 && k.Bounds.Height > 0).ToList();
         for (int i = 0; i < kids.Count; i++)
             for (int j = i + 1; j < kids.Count; j++)

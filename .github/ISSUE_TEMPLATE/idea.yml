@@ -1,0 +1,7 @@
+name: Idea or feature request
+description: Something Tonnetz could do
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: The idea, description: "What would you like to do, and why? (The musical situation helps: what you play, what you're stuck on.)" }
+    validations: { required: true }

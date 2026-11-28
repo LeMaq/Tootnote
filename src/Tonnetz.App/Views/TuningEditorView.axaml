@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.TuningEditorView"
+             x:DataType="vm:TuningEditorViewModel">
+    <!-- Tuning editor + capo. Fixed size: the strings are paged (two columns when there is room). -->
+    <Border Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="720" MaxHeight="720" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Border x:Name="TunHeader" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{l:T 'Tuning and capo'}" Classes="head trim" FontSize="21" />
+                        <TextBlock Text="{Binding Notation}" Classes="mono muted trim" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CancelCommand}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Top"><c:StrokeIcon Kind="close" /></Button>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="TunBody" Grid.Row="1" Margin="20,12" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{l:T 'STRINGS, THINNEST = 1'}" Classes="label trim" VerticalAlignment="Center" />
+                    <c:Pager Grid.Column="1" Target="{Binding #StringList}" />
+                </Grid>
+                <WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                    <Button Classes="ghost small" Command="{Binding AddLowCommand}" IsEnabled="{Binding CanAdd}" Content="{l:T '+ low string'}" />
+                    <Button Classes="ghost small" Command="{Binding AddHighCommand}" IsEnabled="{Binding CanAdd}" Content="{l:T '+ high string'}" />
+                    <Button Classes="ghost small" Command="{Binding HearCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="play" Width="14" Height="14" /><TextBlock Text="{l:T 'Strum'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                </WrapPanel>
+                <c:PagedItems x:Name="StringList" Grid.Row="2" ItemsSource="{Binding Strings}" Columns="2" MinColumnWidth="250" Spacing="6" VerticalAlignment="Top">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:StringSlot">
+                            <Border Classes="well" Padding="10,4" MinHeight="44">
+                                <Grid ColumnDefinitions="28,Auto,*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="{Binding Number}" Classes="faint mono" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost icon small" Command="{Binding DownCommand}" AutomationProperties.Name="{l:T 'Semitone down'}"><c:StrokeIcon Kind="minus" Width="14" Height="14" /></Button>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" Classes="mono" FontSize="17" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Hz}" Classes="faint mono" FontSize="11" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Button Grid.Column="3" Classes="ghost icon small" Command="{Binding UpCommand}" AutomationProperties.Name="{l:T 'Semitone up'}"><c:StrokeIcon Kind="plus" Width="14" Height="14" /></Button>
+                                    <Button Grid.Column="4" Classes="ghost icon small" Command="{Binding RemoveCommand}" AutomationProperties.Name="{l:T 'Remove this string'}"><c:StrokeIcon Kind="trash" Width="14" Height="14" /></Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+
+                <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <TextBlock Text="{l:T 'Name'}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding Name}" MaxLength="40" AutomationProperties.Name="{l:T 'Name'}" />
+                </Grid>
+                <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8">
+                    <Button Classes="ghost icon small" Command="{Binding CapoDownCommand}" AutomationProperties.Name="{l:T 'Capo down'}"><c:StrokeIcon Kind="minus" Width="14" Height="14" /></Button>
+                    <TextBlock Grid.Column="1" Text="{Binding CapoText}" MinWidth="76" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="ghost icon small" Command="{Binding CapoUpCommand}" AutomationProperties.Name="{l:T 'Capo up'}"><c:StrokeIcon Kind="plus" Width="14" Height="14" /></Button>
+                    <TextBlock Grid.Column="3" Text="{l:T 'Shapes are shown from the capo: capo 2 shows D as the C shape.'}" Classes="faint wrap" FontSize="11" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+
+            <Border Grid.Row="2" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,1,0,0" Padding="20,10">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <Button Classes="ghost" Content="{l:T 'Delete this tuning'}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+                    <Button Grid.Column="2" Classes="ghost" Content="{l:T 'Cancel'}" Command="{Binding CancelCommand}" />
+                    <Button Grid.Column="3" Classes="primary" Content="{l:T 'Use it'}" Command="{Binding UseCommand}" MinWidth="96" HorizontalContentAlignment="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

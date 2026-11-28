@@ -3,7 +3,7 @@ namespace Tonnetz.App.Audio;
 /// <summary>MIDI channels used by the app. Channel 10 (index 9) is the General MIDI drum channel.</summary>
 public static class Channels
 {
-    public const int Piano = 0, Guitar = 1, Bass = 2, Click = 9;
+    public const int Piano = 0, Guitar = 1, Bass = 2, Live = 3, Click = 9;
 }
 
 /// <summary>One note: when (in beats from the start), for how long (beats), where (MIDI channel), what (MIDI key) and how hard.</summary>

@@ -4,15 +4,18 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Tonnetz</AssemblyName>
+    <AssemblyName>Tootnote</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>tonnetz.ico</ApplicationIcon>
-    <Version>0.4.1</Version>
-    <Product>Tonnetz</Product>
+    <Version>0.6.0</Version>
+    <Product>Tootnote</Product>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <!-- SDL2 for sound on Linux and macOS (Windows uses WASAPI, so its build leaves SDL out) -->
+    <PackageReference Include="Ultz.Native.SDL" Version="2.32.10" Condition="!$(RuntimeIdentifier.StartsWith('win'))" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Tonnetz.App\Tonnetz.App.csproj" />

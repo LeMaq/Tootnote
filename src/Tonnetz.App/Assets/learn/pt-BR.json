@@ -1,0 +1,104 @@
+{
+ "pitch": [
+  "Notas e altura",
+  "Uma nota é uma frequência. Duplicar a frequência dá a mesma nota uma oitava acima; as 12 notas entre elas estão separadas por razões iguais.",
+  "Temperamento igual: cada meio-tom multiplica a frequência por 2^(1/12) ≈ 1,059463. A4 = 440 Hz, A♯4 = 466,16 Hz, A5 = 880 Hz. O dó central (C4) = 261,63 Hz. Um meio-tom = 100 cents.",
+  "Todas as listas de notas no Tootnote mostram a frequência exata em Hz. Toque numa tecla do piano para ouvir."
+ ],
+ "interval": [
+  "Intervalos",
+  "Um intervalo é a distância entre duas notas, contada em meios-tons e nomeada pelas letras que abrange: C→E é uma 3ª maior (4 meios-tons), C→E♭ uma 3ª menor (3).",
+  "Razões de frequência simples soam suaves: oitava 2:1 (12 meios-tons), quinta 3:2 (7; 701,96 cents pura, 700 temperada), quarta 4:3 (5), 3ª maior 5:4 (386,31 cents pura, 400 temperada). O trítono (6 meios-tons) não tem razão simples — daí a sua tensão.",
+  "Teoria › Acorde lista cada nota do acorde com o seu intervalo a partir da fundamental."
+ ],
+ "scale": [
+  "Escalas",
+  "Uma escala é o conjunto de notas que uma música usa sobretudo. A escala maior constrói-se T T M T T T M (T = tom, 2 meios-tons; M = meio-tom, 1).",
+  "C maior: C D E F G A B — 7 das 12 notas; os passos somam 12 meios-tons, uma oitava. Empilhadas em quintas são F C G D A E B: sete vizinhas no círculo de quintas.",
+  "O painel da tonalidade mostra a escala que a sua progressão usa, com o grau de cada nota."
+ ],
+ "chord": [
+  "Acordes e tríades",
+  "Um acorde são três ou mais notas a soar juntas. Uma tríade empilha duas terceiras: fundamental, 3ª e 5.ª.",
+  "Maior = 4 + 3 meios-tons (C E G, frequências ≈ 4:5:6); menor = 3 + 4 (C E♭ G); diminuta = 3 + 3 (B D F); aumentada = 4 + 4 (C E G♯).",
+  "Teoria › Acorde › Adicionar mostra que acordes forma mais uma nota. Toque numa linha para ouvir antes → depois."
+ ],
+ "key-signature": [
+  "Armaduras de clave",
+  "A armadura de clave escreve os sustenidos ou bemóis de uma tonalidade uma vez, no início da pauta, em vez de em cada nota.",
+  "Cada passo no sentido horário do círculo de quintas acrescenta um sustenido (G 1♯, D 2♯ … C♯ 7♯); cada passo no sentido anti-horário acrescenta um bemol (F 1♭ … C♭ 7♭). Os sustenidos entram na ordem F C G D A E B, os bemóis ao contrário: B E A D G C F.",
+  "O painel da tonalidade mostra a armadura; o centro do círculo mostra quantos ♯ ou ♭."
+ ],
+ "chord-quality": [
+  "Tipos de acorde e extensões",
+  "Empilhar mais terceiras sobre uma tríade dá 7as e extensões: 7, 9, 11, 13. O símbolo diz quais: Cmaj7, C7, Cm7, Cm7♭5, C9 …",
+  "A maj7 fica 11 meios-tons acima da fundamental (B sobre C), a ♭7 a 10 (B♭). 9 = 2 + 12, 11 = 5 + 12, 13 = 9 + 12: as extensões são as outras notas da escala uma oitava acima. Uma extensão meio-tom acima de uma nota do acorde (uma ♭9) choca — uma \"nota a evitar\".",
+  "O seletor de acordes lista todos os tipos por família, cada um com a sua fórmula (1 3 5 ♭7 …)."
+ ],
+ "inversion": [
+  "Inversões e acordes com barra",
+  "Uma inversão põe no baixo uma nota do acorde que não é a fundamental. O acorde com barra escreve-a: C/E é C maior com E no baixo.",
+  "Estado fundamental C E G, 1ª inversão E G C, 2ª inversão G C E. A nota do baixo decide quão estável soa; as inversões deixam o baixo andar por graus (C – C/B – Am).",
+  "Escolha uma nota no baixo no seletor de acordes. Identificar dá nome a quaisquer notas que você tocar, incluindo inversões."
+ ],
+ "degree-roman": [
+  "Graus e numeração romana",
+  "A numeração romana nomeia um acorde pelo seu lugar na tonalidade: em C maior, Dm é ii e G7 é V7. Maiúsculas = maior, minúsculas = menor, ° = diminuto.",
+  "As tríades de uma tonalidade maior são I ii iii IV V vi vii°. Os números não dependem da tonalidade, por isso C–Am–F–G e G–Em–C–D são a mesma progressão: I–vi–IV–V.",
+  "Cada compasso da progressão mostra o seu número, com a cor da sua função."
+ ],
+ "function": [
+  "Tônica, predominante, dominante",
+  "Os acordes têm funções: a tônica (T) é repouso, a predominante (PD) se afasta, a dominante (D) quer voltar a casa.",
+  "O V tem a sensível (B em C maior), meio-tom abaixo da tônica; com a sua 7ª (F) forma um trítono, B–F (6 meios-tons), que resolve para dentro, em C–E. É essa atração que faz o V → I fechar frases.",
+  "As cores nos compassos e no círculo mostram a função; Teoria › Seguinte mostra o que costuma vir a seguir."
+ ],
+ "circle-of-fifths": [
+  "O círculo de quintas",
+  "As 12 tonalidades num círculo, cada uma a uma quinta das vizinhas; tonalidades vizinhas partilham 6 das 7 notas.",
+  "Uma quinta pura é 3:2 (A4 440 Hz → E5 660 Hz; temperada 659,26 Hz). Posição = classe de altura × 7 mod 12: 7 e 12 não têm fatores comuns, por isso os passos passam pelas 12 notas. Doze quintas puras ultrapassam sete oitavas na coma pitagórica, 23,46 cents; o temperamento igual estreita cada quinta 1,955 cents para fechar o círculo.",
+  "Teoria › Círculo: acordes maiores por fora, relativas menores no meio, diminutos por dentro; os sete acordes da sua tonalidade formam uma fatia."
+ ],
+ "mode": [
+  "Modos",
+  "Um modo é uma escala começada noutra das suas notas. Os sete modos da escala maior, do mais claro ao mais escuro: Lídio, Jônio, Mixolídio, Dórico, Eólio, Frígio, Lócrio.",
+  "Cada passo mais escuro baixa uma nota: Lídio (♯4) → Jônio → Mixolídio (♭7) → Dórico (♭3) → Eólio (♭6) → Frígio (♭2) → Lócrio (♭5). Com a tônica fixa, cada passo é um passo no sentido anti-horário do círculo de quintas. A nota que mudou é a cor do modo.",
+  "Mude o modo no painel da tonalidade: ouça a mesma progressão noutro modo, antes e depois."
+ ],
+ "voicing": [
+  "Voicings e formas",
+  "Um voicing é o conjunto exato de notas, oitavas e ordem usado para tocar um acorde. Um acorde tem muitos.",
+  "Cmaj7 pode ser C E G B (fechado: dentro de uma oitava) ou C G B E (aberto: em duas oitavas). Na violão cada corda toca uma nota, por isso cada forma é um voicing; o Tootnote classifica as formas pela abertura e posição (dificuldade 1–5).",
+  "O painel Forma percorre todas as formas; o piano oferece voicings para cada mão."
+ ],
+ "secondary-dominant": [
+  "Dominantes secundárias",
+  "Uma dominante secundária é o V de um acorde que não é a tônica: em C maior, A7 (V/ii) leva a Dm.",
+  "A7 tem C♯, meio-tom abaixo de D: a mesma atração da sensível que B → C, emprestada por um momento. No círculo, o V de qualquer acorde está um passo no sentido horário.",
+  "Teoria › Círculo › V de: as células tracejadas são as dominantes dos acordes da tonalidade."
+ ],
+ "borrowed-chord": [
+  "Acordes emprestados",
+  "Um acorde emprestado vem da tonalidade homônima — mesma tônica, outro modo: em C maior, Fm, A♭ e B♭ vêm de C menor.",
+  "Fm em C maior tem A♭, meio-tom acima de G: desce para G (A♭ → G), o som \"plagal menor\" de iv → I. Emprestar muda uma ou duas notas e mantém a tônica.",
+  "Teoria › Círculo › Emprest. os destaca; Seguinte › Para sugere alguns como aproximação."
+ ],
+ "voice-leading": [
+  "Condução de vozes e o Tonnetz",
+  "A condução de vozes é como cada nota se move de um acorde para o seguinte. As mudanças mais suaves movem uma nota por um passo pequeno.",
+  "O Tonnetz (Euler, 1739) põe as notas numa grade onde as tríades são triângulos. Triângulos vizinhos partilham duas notas: P (C ↔ Cm, E → E♭), L (C ↔ Em, C → B), R (C ↔ Am, G → A). Cadeias destes movimentos chegam a todas as tríades maiores e menores.",
+  "Teoria › Acorde › Mover: todos os acordes a uma nota de distância, com P, L e R marcados."
+ ],
+ "chord-scale": [
+  "O que tocar sobre um acorde",
+  "Uma escala de acorde é a escala com que você improvisa sobre um acorde: as notas do acorde mais as notas entre elas.",
+  "Sobre G7 em C maior serve G Mixolídio (G A B C D E F): 1 3 5 ♭7 mais 9, 11, 13. C (a 11) está meio-tom acima de B (a 3ª), por isso é uma nota a evitar para pousar.",
+  "Teoria › Escalas lista escalas para o acorde selecionado com tensões e notas a evitar; ▶ toca a escala sobre ele."
+ ],
+ "approach": [
+  "Acordes de aproximação",
+  "Um acorde de aproximação fica mesmo antes de um acorde-alvo e puxa para ele: a sua dominante, um diminuto meio-tom abaixo, um substituto tritonal …",
+  "Para C: G7 (B → C, F → E), B°7 (cada nota anda para C maior), D♭7 (partilha o trítono B–F com G7; o baixo desliza D♭ → C). Todos movem vozes por meios-tons até ao alvo.",
+  "Teoria › Seguinte › Para: formas de entrar no compasso seguinte, com as notas que se movem. Toque para ouvir, + para inserir."
+ ]
+}

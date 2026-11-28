@@ -15,7 +15,7 @@ call :has_sdk10
 if not errorlevel 1 exit /b 0
 
 echo.
-echo   The .NET 10 SDK is needed to build Tonnetz and was not found.
+echo   The .NET 10 SDK is needed to build Tootnote and was not found.
 where winget >nul 2>&1
 if errorlevel 1 goto :manual
 choice /c YN /n /m "  Install it now with winget? [Y/N] "

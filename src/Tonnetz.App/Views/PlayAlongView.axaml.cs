@@ -5,6 +5,8 @@ using Avalonia.Threading;
 using Tonnetz.App.Controls;
 using Tonnetz.App.ViewModels;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.Views;
 
 public partial class PlayAlongView : UserControl
@@ -95,12 +97,12 @@ public partial class PlayAlongView : UserControl
         var (i, _) = PlayLane.Locate(cards, beat, 1);
         var card = cards[i];
         int bars = vm.Bars.Count;
-        string bar = $"Bar {card.Bar + 1}/{bars}";
+        string bar = L.F("Bar {0}/{1}", card.Bar + 1, bars);
         int beatInBar = (int)Math.Floor(beat - card.Start) + 1;
         double left = card.End - beat;
         string count;
         if (i + 1 < cards.Count && left <= Math.Min(2, card.Beats) + 1e-9)
-            count = $"→ {cards[i + 1].Symbol} in {Math.Ceiling(left - 1e-6):0}";
+            count = "→ " + L.F("{0} in {1}", cards[i + 1].Symbol, Math.Ceiling(left - 1e-6).ToString("0"));
         else
             count = string.Join(" ", Enumerable.Range(1, Math.Max(1, (int)Math.Ceiling(card.Beats))).Select(b => b == beatInBar ? "●" : "○"));
         if (bar != _bar) BarText.Text = _bar = bar;

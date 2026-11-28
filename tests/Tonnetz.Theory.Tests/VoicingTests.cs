@@ -155,3 +155,27 @@ public class VoicingTests
         Assert.Equal(5, scale.Select(p => p.Pitch.Note.PitchClass).Distinct().Count());
     }
 }
+
+public class CapoTests
+{
+    [Fact]
+    public void Capo_2_turns_a_D_chord_into_the_C_shape()
+    {
+        var capo2 = Tuning.GuitarStandard.WithCapo(2);
+        Assert.Equal("F#2 B2 E3 A3 C#4 F#4".Replace("F#", "Gb").Replace("C#", "Db"), capo2.PitchList);
+        Assert.Equal(20, capo2.Frets);
+        var shapes = FrettedVoicer.Voicings(Chord.Parse("D"), capo2);
+        var c = Assert.Single(shapes, v => v.Tab == "x32010");
+        // the shape sounds D major: D F# A, with D in the bass
+        Assert.Equal(new[] { 2, 6, 9 }, c.Pitches.Where(p => p is not null).Select(p => p!.Value.Midi % 12).Distinct().Order());
+        Assert.Equal(50, c.Pitches.First(p => p is not null)!.Value.Midi);   // D3
+    }
+
+    [Fact]
+    public void Capo_0_is_the_tuning_itself_and_pitch_lists_round_trip()
+    {
+        Assert.Same(Tuning.GuitarDropD, Tuning.GuitarDropD.WithCapo(0));
+        foreach (var t in Tuning.Presets)
+            Assert.Equal(t.Strings, Tuning.Custom("x", t.Instrument, t.PitchList).Strings);
+    }
+}

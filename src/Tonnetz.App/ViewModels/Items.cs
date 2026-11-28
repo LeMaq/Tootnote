@@ -4,6 +4,8 @@ using Tonnetz.App.Controls;
 using Tonnetz.App.Theme;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 public enum Instrument { Guitar, Bass, Piano }
@@ -54,7 +56,10 @@ public partial class BarViewModel : ObservableObject
     public string Symbol => Chord.Symbol;
     public string FunctionShort => Palette.FunctionShort(Function);
     public IBrush FunctionBrush => Palette.Brush(Palette.FunctionColor(Function));
-    public string BeatsText => Beats == 1 ? "1 beat" : $"{Beats:0.#} beats";
+    /// <summary>After a language change.</summary>
+    public void RefreshTexts() { OnPropertyChanged(nameof(BeatsText)); OnPropertyChanged(nameof(Role)); }
+
+    public string BeatsText => Beats == 1 ? L.T("1 beat") : L.F("{0} beats", Beats.ToString("0.#"));
     public string AccessibleName => $"{Symbol}, {Roman}";
 }
 
@@ -75,7 +80,7 @@ public sealed record CompletionItem(ChordChange Change, bool InKey)
     public string Explanation => Change.Explanation;
     public string Icon => Change.Kind switch { ChordChangeKind.Add => "plus", ChordChangeKind.Drop => "minus", _ => "replace" };
     public IBrush DegreeBrush => Palette.DegreeBrush(Degree);
-    public string KeyText => Change.Transform is { } t ? (InKey ? $"{t} · in key" : t) : InKey ? "in key" : "outside";
+    public string KeyText => Change.Transform is { } t ? (InKey ? $"{t} · " + L.T("in key") : t) : InKey ? L.T("in key") : L.T("outside");
     public IBrush KeyBrush => InKey ? Palette.Brush(Palette.TonicColor) : Change.Transform is not null ? Palette.AccentBrush : Palette.FaintBrush;
 }
 
@@ -105,7 +110,7 @@ public sealed record AltItem(int Index, FrettedVoicing Voicing)
     public bool IsSelected { get; init; }
     public string Tab => Voicing.Tab;
     /// <summary>Short caption for a mini diagram: the tab when it is short, otherwise just the position.</summary>
-    public string Caption => Voicing.MaxFret <= 9 ? Voicing.Tab : $"fret {Voicing.MinFret}";
+    public string Caption => Voicing.MaxFret <= 9 ? Voicing.Tab : L.F("fret {0}", Voicing.MinFret);
 }
 
 public partial class PianoVoicingItem : ObservableObject
@@ -221,6 +226,6 @@ public sealed record PlayCard(
     public bool ShowPiano => Voicing is null;
     public IBrush FunctionBrush => Palette.Brush(Palette.FunctionColor(Function));
     public string FunctionShort => Palette.FunctionShort(Function);
-    public string BeatsText => Beats == 1 ? "1 beat" : $"{Beats:0.#} beats";
+    public string BeatsText => Beats == 1 ? L.T("1 beat") : L.F("{0} beats", Beats.ToString("0.#"));
     public double End => Start + Beats;
 }

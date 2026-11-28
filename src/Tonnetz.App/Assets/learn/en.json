@@ -1,0 +1,104 @@
+{
+ "pitch": [
+  "Notes and pitch",
+  "A note is a frequency. Doubling the frequency gives the same note an octave higher; the 12 notes in between are spaced by equal ratios.",
+  "Equal temperament: each semitone multiplies the frequency by 2^(1/12) ≈ 1.059463. A4 = 440 Hz, A♯4 = 466.16 Hz, A5 = 880 Hz. Middle C (C4) = 261.63 Hz. One semitone = 100 cents.",
+  "Every note list in Tootnote shows the exact frequency in Hz. Tap a piano key to hear it."
+ ],
+ "interval": [
+  "Intervals",
+  "An interval is the distance between two notes, counted in semitones and named by the letters it spans: C→E is a major 3rd (4 semitones), C→E♭ a minor 3rd (3).",
+  "Simple frequency ratios sound smooth: octave 2:1 (12 semitones), fifth 3:2 (7; 701.96 cents pure, 700 equal-tempered), fourth 4:3 (5), major 3rd 5:4 (386.31 cents pure, 400 equal-tempered). The tritone (6 semitones) has no simple ratio — that is its tension.",
+  "Theory › Chord lists every note of the chord with its interval from the root."
+ ],
+ "scale": [
+  "Scales",
+  "A scale is the set of notes a piece mostly uses. The major scale is built W W H W W W H (W = whole tone, 2 semitones; H = half tone, 1).",
+  "C major: C D E F G A B — 7 of the 12 notes; the steps add up to 12 semitones, one octave. Stacked in fifths they are F C G D A E B: seven neighbours on the circle of fifths.",
+  "The Key panel shows the scale your progression uses, with each note's degree."
+ ],
+ "chord": [
+  "Chords and triads",
+  "A chord is three or more notes sounding together. A triad stacks two thirds: root, 3rd and 5th.",
+  "Major = 4 + 3 semitones (C E G, frequencies ≈ 4:5:6); minor = 3 + 4 (C E♭ G); diminished = 3 + 3 (B D F); augmented = 4 + 4 (C E G♯).",
+  "Theory › Chord › Add shows which chords one more note makes. Tap a row to hear before → after."
+ ],
+ "key-signature": [
+  "Key signatures",
+  "A key signature writes the sharps or flats of a key once, at the start of the staff, instead of on every note.",
+  "Each step clockwise on the circle of fifths adds a sharp (G 1♯, D 2♯ … C♯ 7♯); each step anticlockwise adds a flat (F 1♭ … C♭ 7♭). Sharps are added in the order F C G D A E B, flats in reverse: B E A D G C F.",
+  "The Key panel shows the signature; the centre of the circle shows how many ♯ or ♭."
+ ],
+ "chord-quality": [
+  "Chord types and extensions",
+  "Stacking more thirds on a triad gives 7ths and extensions: 7, 9, 11, 13. The symbol names them: Cmaj7, C7, Cm7, Cm7♭5, C9 …",
+  "maj7 is 11 semitones above the root (B over C), ♭7 is 10 (B♭). 9 = 2 + 12, 11 = 5 + 12, 13 = 9 + 12: extensions are the scale's other notes an octave up. An extension a semitone above a chord tone (a ♭9) clashes — an \"avoid note\".",
+  "The chord picker lists every type by family, each with its formula (1 3 5 ♭7 …)."
+ ],
+ "inversion": [
+  "Inversions and slash chords",
+  "An inversion puts a chord tone other than the root in the bass. A slash chord writes it: C/E is C major with E in the bass.",
+  "Root position C E G, first inversion E G C, second inversion G C E. The bass note decides how stable it sounds; inversions let the bass walk by steps (C – C/B – Am).",
+  "Pick a bass note in the chord picker. Identify names any notes you play, inversions included."
+ ],
+ "degree-roman": [
+  "Scale degrees and Roman numerals",
+  "Roman numerals name a chord by its place in the key: in C major Dm is ii and G7 is V7. Upper case = major, lower case = minor, ° = diminished.",
+  "The triads of a major key are I ii iii IV V vi vii°. Numerals do not depend on the key, so C–Am–F–G and G–Em–C–D are the same progression: I–vi–IV–V.",
+  "Each bar of the progression shows its numeral, coloured by its function."
+ ],
+ "function": [
+  "Tonic, predominant, dominant",
+  "Chords have jobs: the tonic (T) is rest, the predominant (PD) moves away, the dominant (D) wants to go home.",
+  "V has the leading tone (B in C major), a semitone below the tonic; with its 7th (F) it forms a tritone, B–F (6 semitones), which resolves inwards to C–E. That pull is why V → I ends phrases.",
+  "Colours on the tiles and the circle show the function; Theory › Next shows what usually follows."
+ ],
+ "circle-of-fifths": [
+  "The circle of fifths",
+  "All 12 keys in a circle, each a fifth from its neighbours; neighbouring keys share 6 of their 7 notes.",
+  "A pure fifth is 3:2 (A4 440 Hz → E5 660 Hz; equal-tempered 659.26 Hz). Position = pitch class × 7 mod 12: 7 and 12 share no factor, so the steps reach all 12 notes. Twelve pure fifths overshoot seven octaves by the Pythagorean comma, 23.46 cents; equal temperament narrows each fifth by 1.955 cents to close the circle.",
+  "Theory › Circle: major chords outside, relative minors in the middle, diminished inside; your key's seven chords form one wedge."
+ ],
+ "mode": [
+  "Modes",
+  "A mode is a scale started from another of its notes. The seven modes of the major scale, brightest to darkest: Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian.",
+  "Each step darker lowers one note: Lydian (♯4) → Ionian → Mixolydian (♭7) → Dorian (♭3) → Aeolian (♭6) → Phrygian (♭2) → Locrian (♭5). With the home note fixed, every step is one step anticlockwise on the circle of fifths. The note that changed is the mode's colour.",
+  "Change the mode from the Key panel: hear the same progression in another mode, before and after."
+ ],
+ "voicing": [
+  "Voicings and shapes",
+  "A voicing is the exact set of notes, octaves and order used to play a chord. One chord has many voicings.",
+  "Cmaj7 can be C E G B (close: within one octave) or C G B E (spread: over two octaves). On a guitar each string plays one note, so every shape is a voicing; Tootnote rates shapes by stretch and position (difficulty 1–5).",
+  "The Shape panel pages through every shape; the piano offers voicings for each hand."
+ ],
+ "secondary-dominant": [
+  "Secondary dominants",
+  "A secondary dominant is the V of a chord other than the tonic: in C major, A7 (V/ii) leads to Dm.",
+  "A7 contains C♯, a semitone below D: the same leading-tone pull as B → C, borrowed for a moment. On the circle, the V of any chord is one step clockwise from it.",
+  "Theory › Circle › V of: the dashed cells are the dominants of the key's chords."
+ ],
+ "borrowed-chord": [
+  "Borrowed chords",
+  "A borrowed chord comes from the parallel key — same home note, other mode: in C major, Fm, A♭ and B♭ come from C minor.",
+  "Fm in C major has A♭, a semitone above G: it sinks to G (A♭ → G), the \"minor plagal\" sound of iv → I. Borrowing changes one or two notes and keeps the home note.",
+  "Theory › Circle › Borrow highlights them; Next › Into offers some as approaches."
+ ],
+ "voice-leading": [
+  "Voice leading and the Tonnetz",
+  "Voice leading is how each note moves from one chord to the next. The smoothest changes move one note by a small step.",
+  "The Tonnetz (Euler, 1739) puts notes on a grid where triads are triangles. Neighbouring triangles share two notes: P (C ↔ Cm, E → E♭), L (C ↔ Em, C → B), R (C ↔ Am, G → A). Chains of these moves reach every major and minor triad.",
+  "Theory › Chord › Move: every chord one note away, with P, L and R marked."
+ ],
+ "chord-scale": [
+  "What to play over a chord",
+  "A chord scale is the scale you improvise with over one chord: the chord tones plus the notes between them.",
+  "Over G7 in C major, G Mixolydian (G A B C D E F) fits: 1 3 5 ♭7 plus 9, 11, 13. C (the 11) is a semitone above B (the 3rd), so it is an avoid note to land on.",
+  "Theory › Scales lists scales for the selected chord with tensions and avoid notes; ▶ plays the scale over it."
+ ],
+ "approach": [
+  "Approach chords",
+  "An approach chord sits just before a target chord and pulls into it: its dominant, a diminished chord a semitone below, a tritone substitute …",
+  "Into C: G7 (B → C, F → E), B°7 (every note steps into C major), D♭7 (shares the B–F tritone with G7; the bass slides D♭ → C). Each one moves voices by semitones into the target.",
+  "Theory › Next › Into: ways into the next bar, with the notes that move. Tap to hear, + to insert."
+ ]
+}

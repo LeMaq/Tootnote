@@ -64,7 +64,7 @@ public sealed class SoundEngine : IAudioSource
             MaximumPolyphony = 96,
             EnableReverbAndChorus = true,
         });
-        foreach (int ch in new[] { Channels.Piano, Channels.Guitar, Channels.Bass })
+        foreach (int ch in new[] { Channels.Piano, Channels.Guitar, Channels.Bass, Channels.Live })
         {
             _synth.ProcessMidiMessage(ch, 0xB0, 91, 36);   // reverb send
             _synth.ProcessMidiMessage(ch, 0xB0, 93, 0);    // no chorus
@@ -72,12 +72,20 @@ public sealed class SoundEngine : IAudioSource
         SetProgramNow(Channels.Piano, 0);       // Acoustic Grand Piano
         SetProgramNow(Channels.Guitar, 25);     // Acoustic Guitar (steel)
         SetProgramNow(Channels.Bass, 33);       // Electric Bass (finger)
+        SetProgramNow(Channels.Live, 0);        // the MIDI keyboard: follows the piano sound
     }
 
-    /// <summary>Output level, 0 … 1 (applied after the synth).</summary>
+    /// <summary>Volume, 0 … 1 (applied after the synth, before the make-up gain and limiter).</summary>
     public float Gain { get => _gain; set => _gain = Math.Clamp(value, 0f, 1f); }
 
     // ───────────────────────── commands (any thread) ─────────────────────────
+
+    // A MIDI keyboard plays straight into its own channel (not scheduled, not owned by any plan), so a sequence's
+    // note-offs never cut a key you are holding, and Stop doesn't fight your hands.
+    public void LiveNoteOn(int key, int velocity) => _commands.Enqueue(() => _synth.NoteOn(Channels.Live, key, Math.Clamp(velocity, 1, 127)));
+    public void LiveNoteOff(int key) => _commands.Enqueue(() => _synth.NoteOff(Channels.Live, key));
+    public void LiveSustain(bool down) => _commands.Enqueue(() => _synth.ProcessMidiMessage(Channels.Live, 0xB0, 64, down ? 127 : 0));
+    public void LiveAllOff() => _commands.Enqueue(() => _synth.NoteOffAll(Channels.Live, false));
 
     /// <summary>General MIDI program (0–127) for a channel.</summary>
     public void SetProgram(int channel, int program) => _commands.Enqueue(() => SetProgramNow(channel, program));
@@ -89,7 +97,7 @@ public sealed class SoundEngine : IAudioSource
     public void SetReferencePitch(double hz) => _commands.Enqueue(() =>
     {
         int value = PitchBendFor(hz);
-        foreach (int ch in new[] { Channels.Piano, Channels.Guitar, Channels.Bass })
+        foreach (int ch in new[] { Channels.Piano, Channels.Guitar, Channels.Bass, Channels.Live })
             _synth.ProcessMidiMessage(ch, 0xE0, value & 0x7F, value >> 7);
     });
 
@@ -160,9 +168,40 @@ public sealed class SoundEngine : IAudioSource
             Interlocked.Add(ref _now, chunk);
         }
 
-        float g = _gain;
-        if (g != 1f)
-            for (int i = 0; i < n; i++) { left[i] *= g; right[i] *= g; }
+        Master(left, right);
+    }
+
+    // ───────────────────────── output stage ─────────────────────────
+    // MeltySynth renders GeneralUser GS with a lot of headroom: a 4-note piano chord peaks at −17.9 dBFS and a single
+    // note at −25.9 dBFS at full volume, ~20 dB below normal music (peaks near −1 dBFS). That is too quiet on phone
+    // speakers. So the output gets +18 dB of make-up gain and a peak limiter (ceiling −1 dBFS, instant attack, 120 ms
+    // release, stereo-linked) that keeps dense strums and loud sequences from clipping.
+
+    /// <summary>Make-up gain applied before the limiter: +18 dB.</summary>
+    public const float MakeUp = 7.943282f;
+    /// <summary>Limiter ceiling: −1 dBFS.</summary>
+    public const float Ceiling = 0.891251f;
+    private float _limit = 1f;               // current limiter gain (1 = not limiting)
+    private float _release = float.NaN;
+
+    /// <summary>The limiter's current gain reduction in dB (0 when idle); for tests and meters.</summary>
+    public double LimiterReductionDb => 20 * Math.Log10(_limit);
+
+    private void Master(Span<float> left, Span<float> right)
+    {
+        if (float.IsNaN(_release)) _release = 1f - MathF.Exp(-1f / (0.12f * SampleRate));
+        float g = _gain * MakeUp, lim = _limit, rel = _release;
+        for (int i = 0; i < left.Length; i++)
+        {
+            float l = left[i] * g, r = right[i] * g;
+            float peak = MathF.Max(MathF.Abs(l), MathF.Abs(r));
+            float target = peak > Ceiling ? Ceiling / peak : 1f;
+            if (target < lim) lim = target;              // attack: at once, so no sample goes over the ceiling
+            else lim += (target - lim) * rel;            // release: back to unity over ~120 ms
+            left[i] = Math.Clamp(l * lim, -1f, 1f);
+            right[i] = Math.Clamp(r * lim, -1f, 1f);
+        }
+        _limit = lim;
     }
 
     /// <summary>Renders <paramref name="seconds"/> of audio into new buffers (tests, and anything offline).</summary>

@@ -1,0 +1,104 @@
+{
+ "pitch": [
+  "Töne und Tonhöhe",
+  "Ein Ton ist eine Frequenz. Doppelte Frequenz ergibt denselben Ton eine Oktave höher; die 12 Töne dazwischen liegen in gleichen Verhältnissen.",
+  "Gleichstufige Stimmung: jeder Halbton multipliziert die Frequenz mit 2^(1/12) ≈ 1,059463. A4 = 440 Hz, A♯4 = 466,16 Hz, A5 = 880 Hz. Das eingestrichene C (C4) = 261,63 Hz. Ein Halbton = 100 Cent.",
+  "Jede Tonliste in Tootnote zeigt die genaue Frequenz in Hz. Tippe eine Klaviertaste an, um sie zu hören."
+ ],
+ "interval": [
+  "Intervalle",
+  "Ein Intervall ist der Abstand zweier Töne, gezählt in Halbtönen und benannt nach den Buchstaben, die es umfasst: C→E ist eine große Terz (4 Halbtöne), C→E♭ eine kleine Terz (3).",
+  "Einfache Frequenzverhältnisse klingen glatt: Oktave 2:1 (12 Halbtöne), Quinte 3:2 (7; rein 701,96 Cent, gleichstufig 700), Quarte 4:3 (5), große Terz 5:4 (rein 386,31 Cent, gleichstufig 400). Der Tritonus (6 Halbtöne) hat kein einfaches Verhältnis — daher seine Spannung.",
+  "Theorie › Akkord listet jeden Akkordton mit seinem Intervall zum Grundton."
+ ],
+ "scale": [
+  "Tonleitern",
+  "Eine Tonleiter ist die Menge der Töne, die ein Stück hauptsächlich verwendet. Die Durtonleiter folgt G G H G G G H (G = Ganzton, 2 Halbtöne; H = Halbton, 1).",
+  "C-Dur: C D E F G A B (deutsch: H) — 7 der 12 Töne; die Schritte ergeben 12 Halbtöne, eine Oktave. In Quinten geschichtet: F C G D A E B, sieben Nachbarn im Quintenzirkel.",
+  "Der Tonart-Bereich zeigt die Tonleiter deiner Akkordfolge, mit der Stufe jedes Tons."
+ ],
+ "chord": [
+  "Akkorde und Dreiklänge",
+  "Ein Akkord sind drei oder mehr gleichzeitig klingende Töne. Ein Dreiklang schichtet zwei Terzen: Grundton, Terz und Quinte.",
+  "Dur = 4 + 3 Halbtöne (C E G, Frequenzen ≈ 4:5:6); Moll = 3 + 4 (C E♭ G); vermindert = 3 + 3 (B D F); übermäßig = 4 + 4 (C E G♯).",
+  "Theorie › Akkord › Hinzufügen zeigt, welche Akkorde ein Ton mehr ergibt. Tippe eine Zeile für vorher → nachher an."
+ ],
+ "key-signature": [
+  "Vorzeichen",
+  "Die Vorzeichen einer Tonart stehen einmal am Anfang der Notenzeile statt vor jeder Note.",
+  "Jeder Schritt im Uhrzeigersinn auf dem Quintenzirkel fügt ein Kreuz hinzu (G 1♯, D 2♯ … C♯ 7♯); jeder Schritt gegen den Uhrzeigersinn ein B (F 1♭ … C♭ 7♭). Kreuze kommen in der Reihenfolge F C G D A E B, Bs umgekehrt: B E A D G C F.",
+  "Der Tonart-Bereich zeigt die Vorzeichen; die Mitte des Zirkels zeigt, wie viele ♯ oder ♭."
+ ],
+ "chord-quality": [
+  "Akkordtypen und Optionstöne",
+  "Weitere Terzen auf einem Dreiklang ergeben Septimen und Optionstöne: 7, 9, 11, 13. Das Symbol nennt sie: Cmaj7, C7, Cm7, Cm7♭5, C9 …",
+  "Die maj7 liegt 11 Halbtöne über dem Grundton (B über C), die ♭7 10 (B♭). 9 = 2 + 12, 11 = 5 + 12, 13 = 9 + 12: Optionstöne sind die übrigen Skalentöne eine Oktave höher. Ein Optionston einen Halbton über einem Akkordton (eine ♭9) reibt — ein „Vermeideton“.",
+  "Die Akkordauswahl listet jeden Typ nach Familie, mit seiner Formel (1 3 5 ♭7 …)."
+ ],
+ "inversion": [
+  "Umkehrungen und Slash-Akkorde",
+  "Eine Umkehrung legt einen anderen Akkordton als den Grundton in den Bass. Ein Slash-Akkord schreibt ihn: C/E ist C-Dur mit E im Bass.",
+  "Grundstellung C E G, 1. Umkehrung E G C, 2. Umkehrung G C E. Der Basston bestimmt, wie stabil es klingt; Umkehrungen lassen den Bass schrittweise laufen (C – C/B – Am).",
+  "Wähle in der Akkordauswahl einen Basston. „Töne erkennen“ benennt alle gespielten Töne, Umkehrungen eingeschlossen."
+ ],
+ "degree-roman": [
+  "Stufen und römische Zahlen",
+  "Römische Zahlen benennen einen Akkord nach seinem Platz in der Tonart: in C-Dur ist Dm die ii und G7 die V7. Groß = Dur, klein = Moll, ° = vermindert.",
+  "Die Dreiklänge einer Durtonart sind I ii iii IV V vi vii°. Die Zahlen hängen nicht von der Tonart ab: C–Am–F–G und G–Em–C–D sind dieselbe Folge, I–vi–IV–V.",
+  "Jeder Takt der Akkordfolge zeigt seine Zahl, in der Farbe seiner Funktion."
+ ],
+ "function": [
+  "Tonika, Subdominante, Dominante",
+  "Akkorde haben Aufgaben: die Tonika (T) ruht, die Subdominante (S) entfernt sich, die Dominante (D) will nach Hause.",
+  "Die V enthält den Leitton (B bzw. H in C-Dur), einen Halbton unter der Tonika; mit ihrer Septime (F) bildet sie einen Tritonus, B–F (6 Halbtöne), der sich nach innen zu C–E auflöst. Dieser Zug ist der Grund, warum V → I Phrasen beendet.",
+  "Die Farben der Takte und des Zirkels zeigen die Funktion; Theorie › Weiter zeigt, was üblicherweise folgt."
+ ],
+ "circle-of-fifths": [
+  "Der Quintenzirkel",
+  "Alle 12 Tonarten im Kreis, jede eine Quinte von ihren Nachbarn entfernt; benachbarte Tonarten teilen 6 ihrer 7 Töne.",
+  "Eine reine Quinte ist 3:2 (A4 440 Hz → E5 660 Hz; gleichstufig 659,26 Hz). Position = Tonklasse × 7 mod 12: 7 und 12 haben keinen gemeinsamen Teiler, also erreichen die Schritte alle 12 Töne. Zwölf reine Quinten übertreffen sieben Oktaven um das pythagoreische Komma, 23,46 Cent; die gleichstufige Stimmung verengt jede Quinte um 1,955 Cent, damit der Kreis sich schließt.",
+  "Theorie › Zirkel: Durakkorde außen, Moll-Parallelen in der Mitte, verminderte innen; die sieben Akkorde deiner Tonart bilden einen Keil."
+ ],
+ "mode": [
+  "Modi",
+  "Ein Modus ist eine Tonleiter, die auf einem anderen ihrer Töne beginnt. Die sieben Modi der Durtonleiter von hell nach dunkel: Lydisch, Ionisch, Mixolydisch, Dorisch, Äolisch, Phrygisch, Lokrisch.",
+  "Jeder Schritt ins Dunklere senkt einen Ton: Lydisch (♯4) → Ionisch → Mixolydisch (♭7) → Dorisch (♭3) → Äolisch (♭6) → Phrygisch (♭2) → Lokrisch (♭5). Bei festem Grundton ist jeder Schritt ein Schritt gegen den Uhrzeigersinn auf dem Quintenzirkel. Der geänderte Ton ist die Farbe des Modus.",
+  "Wechsle den Modus im Tonart-Bereich: hör dieselbe Akkordfolge in einem anderen Modus, vorher und nachher."
+ ],
+ "voicing": [
+  "Voicings und Griffe",
+  "Ein Voicing ist die genaue Auswahl von Tönen, Oktaven und Reihenfolge, mit der ein Akkord gespielt wird. Ein Akkord hat viele.",
+  "Cmaj7 kann C E G B sein (enge Lage: innerhalb einer Oktave) oder C G B E (weite Lage: über zwei Oktaven). Auf der Gitarre spielt jede Saite einen Ton, also ist jeder Griff ein Voicing; Tootnote bewertet Griffe nach Spreizung und Lage (Schwierigkeit 1–5).",
+  "Der Griff-Bereich blättert durch alle Griffe; das Klavier bietet Voicings für jede Hand."
+ ],
+ "secondary-dominant": [
+  "Zwischendominanten",
+  "Eine Zwischendominante ist die V eines anderen Akkords als der Tonika: in C-Dur führt A7 (V/ii) zu Dm.",
+  "A7 enthält C♯, einen Halbton unter D: derselbe Leittonzug wie B → C, kurz ausgeliehen. Im Zirkel liegt die V jedes Akkords einen Schritt im Uhrzeigersinn neben ihm.",
+  "Theorie › Zirkel › V von: die gestrichelten Felder sind die Dominanten der Akkorde der Tonart."
+ ],
+ "borrowed-chord": [
+  "Entlehnte Akkorde",
+  "Ein entlehnter Akkord stammt aus der gleichnamigen Tonart — gleicher Grundton, anderer Modus: in C-Dur kommen Fm, A♭ und B♭ aus c-Moll.",
+  "Fm in C-Dur enthält A♭, einen Halbton über G: es sinkt nach G (A♭ → G), der „Moll-Plagal“-Klang von iv → I. Entlehnen ändert ein oder zwei Töne und behält den Grundton.",
+  "Theorie › Zirkel › Entlehnt hebt sie hervor; Weiter › Nach schlägt einige als Hinführung vor."
+ ],
+ "voice-leading": [
+  "Stimmführung und das Tonnetz",
+  "Stimmführung ist, wie sich jeder Ton von einem Akkord zum nächsten bewegt. Die glattesten Wechsel bewegen einen Ton um einen kleinen Schritt.",
+  "Das Tonnetz (Euler, 1739) legt die Töne auf ein Gitter, in dem Dreiklänge Dreiecke sind. Benachbarte Dreiecke teilen zwei Töne: P (C ↔ Cm, E → E♭), L (C ↔ Em, C → B), R (C ↔ Am, G → A). Ketten dieser Schritte erreichen jeden Dur- und Molldreiklang.",
+  "Theorie › Akkord › Verschieben: jeder Akkord, der einen Ton entfernt ist, mit P, L und R markiert."
+ ],
+ "chord-scale": [
+  "Was man über einem Akkord spielt",
+  "Eine Akkordskala ist die Tonleiter, mit der man über einem Akkord improvisiert: die Akkordtöne plus die Töne dazwischen.",
+  "Über G7 in C-Dur passt G Mixolydisch (G A B C D E F): 1 3 5 ♭7 plus 9, 11, 13. C (die 11) liegt einen Halbton über B (der Terz) — ein Vermeideton zum Landen.",
+  "Theorie › Skalen listet Skalen zum gewählten Akkord mit Optionstönen und Vermeidetönen; ▶ spielt die Skala darüber."
+ ],
+ "approach": [
+  "Hinführungsakkorde",
+  "Ein Hinführungsakkord steht direkt vor einem Zielakkord und zieht zu ihm hin: seine Dominante, ein verminderter Akkord einen Halbton darunter, ein Tritonus-Ersatz …",
+  "Nach C: G7 (B → C, F → E), B°7 (jeder Ton schreitet in C-Dur), D♭7 (teilt den Tritonus B–F mit G7; der Bass gleitet D♭ → C). Alle bewegen Stimmen in Halbtönen zum Ziel.",
+  "Theorie › Weiter › Nach: Wege in den nächsten Takt, mit den Tönen, die sich bewegen. Antippen zum Hören, + zum Einfügen."
+ ]
+}

@@ -4,6 +4,8 @@ using Tonnetz.App.Audio;
 using Tonnetz.App.Controls;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 /// <summary>Theory › Circle: the circle of fifths with the key, the progression's path and tap-to-use chords.</summary>
@@ -27,13 +29,13 @@ public partial class MainViewModel
     public bool HasCirclePick => CirclePick is not null;
 
     public string CirclePickText => CirclePick is not { } c ? "" :
-        $"{c.Chord.Symbol}  ·  {(c.Diatonic ? $"{c.Roman} — {Theme.Palette.FunctionName(c.Function).ToLowerInvariant()}" : c.Secondary is { } s ? $"{s} — secondary dominant" : c.Borrowed ? $"{c.Roman} — borrowed from the parallel key" : "outside the key")}";
+        $"{c.Chord.Symbol}  ·  " + (c.Diatonic ? $"{c.Roman} — {L.T(Theme.Palette.FunctionName(c.Function)).ToLowerInvariant()}" : c.Secondary is { } s ? $"{s} — " + L.T("secondary dominant") : c.Borrowed ? $"{c.Roman} — " + L.T("borrowed from the parallel key") : L.T("outside the key"));
 
     public string CircleHint => CirclePick is not null ? "" : CircleOverlay switch
     {
-        CircleOverlay.Dominants => "Dashed: the dominant (V) of each chord in the key — one step clockwise from it.",
-        CircleOverlay.Borrowed => "Dashed: chords borrowed from the parallel key (same tonic, major ↔ minor).",
-        _ => "The key's 7 chords are one wedge. Clockwise: up a 5th, +1 ♯. Tap to hear."
+        CircleOverlay.Dominants => L.T("Dashed: the dominant (V) of each chord in the key — one step clockwise from it."),
+        CircleOverlay.Borrowed => L.T("Dashed: chords borrowed from the parallel key (same tonic, major ↔ minor)."),
+        _ => L.T("The key’s 7 chords are one wedge. Clockwise: up a 5th, +1 ♯. Tap to hear.")
     };
 
     private void UpdateCircle()

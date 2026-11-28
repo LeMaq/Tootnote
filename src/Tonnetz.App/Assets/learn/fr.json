@@ -1,0 +1,104 @@
+{
+ "pitch": [
+  "Notes et hauteur",
+  "Une note est une fréquence. Doubler la fréquence donne la même note une octave plus haut ; les 12 notes intermédiaires sont espacées de rapports égaux.",
+  "Tempérament égal : chaque demi-ton multiplie la fréquence par 2^(1/12) ≈ 1,059463. A4 = 440 Hz, A♯4 = 466,16 Hz, A5 = 880 Hz. Le do central (C4) = 261,63 Hz. Un demi-ton = 100 cents.",
+  "Toutes les listes de notes de Tootnote donnent la fréquence exacte en Hz. Touchez une touche du piano pour l’entendre."
+ ],
+ "interval": [
+  "Intervalles",
+  "Un intervalle est la distance entre deux notes, comptée en demi-tons et nommée par les lettres qu’il couvre : C→E est une tierce majeure (4 demi-tons), C→E♭ une tierce mineure (3).",
+  "Les rapports de fréquence simples sonnent doux : octave 2:1 (12 demi-tons), quinte 3:2 (7 ; 701,96 cents pure, 700 tempérée), quarte 4:3 (5), tierce majeure 5:4 (386,31 cents pure, 400 tempérée). Le triton (6 demi-tons) n’a pas de rapport simple — d’où sa tension.",
+  "Théorie › Accord liste chaque note de l’accord avec son intervalle depuis la fondamentale."
+ ],
+ "scale": [
+  "Gammes",
+  "Une gamme est l’ensemble des notes qu’un morceau utilise surtout. La gamme majeure se construit T T ½ T T T ½ (T = ton, 2 demi-tons ; ½ = demi-ton, 1).",
+  "C majeur : C D E F G A B — 7 des 12 notes ; les pas totalisent 12 demi-tons, une octave. Empilées en quintes : F C G D A E B, sept voisines sur le cycle des quintes.",
+  "Le panneau tonalité montre la gamme de votre progression, avec le degré de chaque note."
+ ],
+ "chord": [
+  "Accords et triades",
+  "Un accord, c’est trois notes ou plus jouées ensemble. Une triade empile deux tierces : fondamentale, tierce et quinte.",
+  "Majeur = 4 + 3 demi-tons (C E G, fréquences ≈ 4:5:6) ; mineur = 3 + 4 (C E♭ G) ; diminué = 3 + 3 (B D F) ; augmenté = 4 + 4 (C E G♯).",
+  "Théorie › Accord › Ajouter montre quels accords une note de plus forme. Touchez une ligne pour entendre avant → après."
+ ],
+ "key-signature": [
+  "Armures",
+  "L’armure écrit les dièses ou bémols d’une tonalité une seule fois, au début de la portée, au lieu de les mettre sur chaque note.",
+  "Chaque pas dans le sens horaire sur le cycle des quintes ajoute un dièse (G 1♯, D 2♯ … C♯ 7♯) ; chaque pas antihoraire ajoute un bémol (F 1♭ … C♭ 7♭). Les dièses arrivent dans l’ordre F C G D A E B, les bémols à l’envers : B E A D G C F.",
+  "Le panneau tonalité montre l’armure ; le centre du cycle indique combien de ♯ ou ♭."
+ ],
+ "chord-quality": [
+  "Types d’accords et extensions",
+  "Empiler d’autres tierces sur une triade donne les septièmes et les extensions : 7, 9, 11, 13. Le symbole les nomme : Cmaj7, C7, Cm7, Cm7♭5, C9 …",
+  "La maj7 est à 11 demi-tons de la fondamentale (B sur C), la ♭7 à 10 (B♭). 9 = 2 + 12, 11 = 5 + 12, 13 = 9 + 12 : les extensions sont les autres notes de la gamme une octave plus haut. Une extension un demi-ton au-dessus d’une note de l’accord (une ♭9) frotte — une « note à éviter ».",
+  "Le sélecteur d’accords liste tous les types par famille, chacun avec sa formule (1 3 5 ♭7 …)."
+ ],
+ "inversion": [
+  "Renversements et accords sur basse",
+  "Un renversement place à la basse une note de l’accord autre que la fondamentale. La notation avec barre l’écrit : C/E est do majeur avec E à la basse.",
+  "État fondamental C E G, 1er renversement E G C, 2e renversement G C E. La note de basse décide de la stabilité ; les renversements laissent la basse avancer par degrés (C – C/B – Am).",
+  "Choisissez une note de basse dans le sélecteur d’accords. Identifier nomme toutes les notes que vous jouez, renversements compris."
+ ],
+ "degree-roman": [
+  "Degrés et chiffres romains",
+  "Les chiffres romains nomment un accord par sa place dans la tonalité : en C majeur, Dm est ii et G7 est V7. Majuscules = majeur, minuscules = mineur, ° = diminué.",
+  "Les triades d’une tonalité majeure sont I ii iii IV V vi vii°. Les chiffres ne dépendent pas de la tonalité : C–Am–F–G et G–Em–C–D sont la même progression, I–vi–IV–V.",
+  "Chaque mesure de la progression affiche son chiffre, à la couleur de sa fonction."
+ ],
+ "function": [
+  "Tonique, sous-dominante, dominante",
+  "Les accords ont un rôle : la tonique (T) repose, la sous-dominante (SD) s’éloigne, la dominante (D) veut rentrer à la maison.",
+  "Le V contient la sensible (B en C majeur), un demi-ton sous la tonique ; avec sa septième (F) il forme un triton, B–F (6 demi-tons), qui se résout vers l’intérieur en C–E. Cette attraction explique pourquoi V → I termine les phrases.",
+  "Les couleurs des mesures et du cycle montrent la fonction ; Théorie › Suite montre ce qui suit habituellement."
+ ],
+ "circle-of-fifths": [
+  "Le cycle des quintes",
+  "Les 12 tonalités en cercle, chacune à une quinte de ses voisines ; deux tonalités voisines partagent 6 de leurs 7 notes.",
+  "Une quinte juste pure vaut 3:2 (A4 440 Hz → E5 660 Hz ; tempérée 659,26 Hz). Position = classe de hauteur × 7 mod 12 : 7 et 12 n’ont pas de facteur commun, donc les pas parcourent les 12 notes. Douze quintes pures dépassent sept octaves du comma pythagoricien, 23,46 cents ; le tempérament égal resserre chaque quinte de 1,955 cent pour fermer le cercle.",
+  "Théorie › Cycle : accords majeurs à l’extérieur, relatifs mineurs au milieu, diminués à l’intérieur ; les sept accords de votre tonalité forment une part."
+ ],
+ "mode": [
+  "Modes",
+  "Un mode est une gamme commencée sur une autre de ses notes. Les sept modes de la gamme majeure, du plus clair au plus sombre : lydien, ionien, mixolydien, dorien, éolien, phrygien, locrien.",
+  "Chaque pas vers le sombre abaisse une note : lydien (♯4) → ionien → mixolydien (♭7) → dorien (♭3) → éolien (♭6) → phrygien (♭2) → locrien (♭5). Tonique fixe, chaque pas est un pas antihoraire sur le cycle des quintes. La note qui a changé donne sa couleur au mode.",
+  "Changez de mode depuis le panneau tonalité : écoutez la même progression dans un autre mode, avant et après."
+ ],
+ "voicing": [
+  "Voicings et formes",
+  "Un voicing est l’ensemble exact de notes, d’octaves et d’ordre utilisé pour jouer un accord. Un accord en a beaucoup.",
+  "Cmaj7 peut être C E G B (serré : dans une octave) ou C G B E (ouvert : sur deux octaves). À la guitare chaque corde joue une note, donc chaque forme est un voicing ; Tootnote classe les formes par écartement et position (difficulté 1–5).",
+  "Le panneau Forme parcourt toutes les formes ; le piano propose des voicings pour chaque main."
+ ],
+ "secondary-dominant": [
+  "Dominantes secondaires",
+  "Une dominante secondaire est le V d’un accord autre que la tonique : en C majeur, A7 (V/ii) mène à Dm.",
+  "A7 contient C♯, un demi-ton sous D : la même attraction de sensible que B → C, empruntée un instant. Sur le cycle, le V de n’importe quel accord est un pas dans le sens horaire.",
+  "Théorie › Cycle › V de : les cases en pointillés sont les dominantes des accords de la tonalité."
+ ],
+ "borrowed-chord": [
+  "Accords d’emprunt",
+  "Un accord d’emprunt vient de la tonalité homonyme — même tonique, autre mode : en C majeur, Fm, A♭ et B♭ viennent de C mineur.",
+  "Fm en C majeur contient A♭, un demi-ton au-dessus de G : il descend sur G (A♭ → G), le son « plagal mineur » de iv → I. Emprunter change une ou deux notes et garde la tonique.",
+  "Théorie › Cycle › Emprunts les met en valeur ; Suite › Vers en propose comme approches."
+ ],
+ "voice-leading": [
+  "Conduite des voix et Tonnetz",
+  "La conduite des voix, c’est la façon dont chaque note passe d’un accord au suivant. Les enchaînements les plus doux déplacent une note d’un petit pas.",
+  "Le Tonnetz (Euler, 1739) place les notes sur une grille où les triades sont des triangles. Deux triangles voisins partagent deux notes : P (C ↔ Cm, E → E♭), L (C ↔ Em, C → B), R (C ↔ Am, G → A). Des chaînes de ces mouvements atteignent toutes les triades majeures et mineures.",
+  "Théorie › Accord › Déplacer : tous les accords à une note de distance, avec P, L et R indiqués."
+ ],
+ "chord-scale": [
+  "Que jouer sur un accord",
+  "Une gamme d’accord est la gamme avec laquelle on improvise sur un accord : les notes de l’accord plus les notes entre elles.",
+  "Sur G7 en C majeur, G mixolydien (G A B C D E F) convient : 1 3 5 ♭7 plus 9, 11, 13. C (la 11) est un demi-ton au-dessus de B (la tierce) : c’est une note à éviter pour s’y poser.",
+  "Théorie › Gammes liste les gammes de l’accord choisi avec tensions et notes à éviter ; ▶ joue la gamme sur l’accord."
+ ],
+ "approach": [
+  "Accords d’approche",
+  "Un accord d’approche se place juste avant un accord cible et y mène : sa dominante, un diminué un demi-ton en dessous, un substitut tritonique …",
+  "Vers C : G7 (B → C, F → E), B°7 (chaque note avance vers C majeur), D♭7 (partage le triton B–F avec G7 ; la basse glisse D♭ → C). Tous déplacent des voix par demi-tons vers la cible.",
+  "Théorie › Suite › Vers : façons d’entrer dans la mesure suivante, avec les notes qui bougent. Touchez pour écouter, + pour insérer."
+ ]
+}

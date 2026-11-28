@@ -20,4 +20,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Tonnetz.Theory\Tonnetz.Theory.csproj" />
   </ItemGroup>
+  <!-- dotnet publish … -p:StoreBuild=true → the Google Play variant (no donation link) -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
+  </PropertyGroup>
 </Project>

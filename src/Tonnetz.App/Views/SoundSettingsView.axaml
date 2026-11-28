@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:l="using:Tonnetz.App.Localization"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tonnetz.App.ViewModels"
              xmlns:c="using:Tonnetz.App.Controls"
@@ -11,28 +12,29 @@
     <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
         <Border Classes="segment" HorizontalAlignment="Stretch">
             <c:EvenGrid Rows="1" Spacing="2">
-                <RadioButton x:Name="TabPlayback" Classes="seg" GroupName="soundtab" Content="Playback" IsChecked="True" HorizontalAlignment="Stretch" />
-                <RadioButton x:Name="TabSounds" Classes="seg" GroupName="soundtab" Content="Sounds" HorizontalAlignment="Stretch" />
+                <RadioButton x:Name="TabPlayback" Classes="seg" GroupName="soundtab" Content="{l:T 'Playback'}" IsChecked="True" HorizontalAlignment="Stretch" />
+                <RadioButton x:Name="TabSounds" Classes="seg" GroupName="soundtab" Content="{l:T 'Sounds'}" HorizontalAlignment="Stretch" />
+                <RadioButton x:Name="TabMidi" Classes="seg" GroupName="soundtab" Content="{l:T 'Keyboard'}" HorizontalAlignment="Stretch" />
             </c:EvenGrid>
         </Border>
 
         <!-- ── Playback ── -->
         <StackPanel Grid.Row="1" Spacing="12" IsVisible="{Binding #TabPlayback.IsChecked}">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-                <TextBlock Text="Tempo" VerticalAlignment="Center" />
+                <TextBlock Text="{l:T 'Tempo'}" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Classes="ghost icon small" Content="−5" Command="{Binding ChangeTempoCommand}" CommandParameter="-5"
-                        AutomationProperties.Name="Slower" />
+                        AutomationProperties.Name="{l:T 'Slower'}" />
                 <TextBlock Grid.Column="2" Text="{Binding TempoText}" Classes="mono" MinWidth="70" TextAlignment="Center" VerticalAlignment="Center" />
                 <Button Grid.Column="3" Classes="ghost icon small" Content="+5" Command="{Binding ChangeTempoCommand}" CommandParameter="5"
-                        AutomationProperties.Name="Faster" />
+                        AutomationProperties.Name="{l:T 'Faster'}" />
             </Grid>
             <Slider Minimum="30" Maximum="240" Value="{Binding Bpm}" TickFrequency="1" IsSnapToTickEnabled="True"
-                    AutomationProperties.Name="Tempo" />
+                    AutomationProperties.Name="{l:T 'Tempo'}" />
 
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                <TextBlock Text="Rhythm" VerticalAlignment="Center" />
+                <TextBlock Text="{l:T 'Rhythm'}" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Rhythms}" SelectedItem="{Binding SelectedRhythm}" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="Rhythm">
+                          AutomationProperties.Name="{l:T 'Rhythm'}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="a:RhythmOption">
                             <TextBlock Classes="trim">
@@ -46,44 +48,44 @@
             </Grid>
 
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <TextBlock Text="Strum" VerticalAlignment="Center" ToolTip.Tip="Time between strings (guitar; bass uses 60 %)" />
-                <Slider Grid.Column="1" Minimum="0" Maximum="60" Value="{Binding StrumMs}" AutomationProperties.Name="Strum" />
+                <TextBlock Text="{l:T 'Strum'}" VerticalAlignment="Center" ToolTip.Tip="{l:T 'Time between strings (guitar; bass uses 60 %)'}" />
+                <Slider Grid.Column="1" Minimum="0" Maximum="60" Value="{Binding StrumMs}" AutomationProperties.Name="{l:T 'Strum'}" />
                 <TextBlock Grid.Column="2" Text="{Binding StrumText}" Classes="mono faint" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
             </Grid>
 
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <TextBlock Text="Volume" VerticalAlignment="Center" />
-                <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="Volume" />
+                <TextBlock Text="{l:T 'Volume'}" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="{l:T 'Volume'}" />
                 <TextBlock Grid.Column="2" Text="{Binding VolumeText}" Classes="mono faint" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
             </Grid>
 
             <StackPanel Spacing="2">
-                <CheckBox Content="Loop the progression" IsChecked="{Binding Loop}" />
-                <CheckBox Content="Metronome click" IsChecked="{Binding Click}" />
-                <CheckBox Content="Play chords when I select them" IsChecked="{Binding Audition}" />
+                <CheckBox Content="{l:T 'Loop the progression'}" IsChecked="{Binding Loop}" />
+                <CheckBox Content="{l:T 'Metronome click'}" IsChecked="{Binding Click}" />
+                <CheckBox Content="{l:T 'Play chords when I select them'}" IsChecked="{Binding Audition}" />
             </StackPanel>
         </StackPanel>
 
         <!-- ── Sounds ── -->
         <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding #TabSounds.IsChecked}">
             <Grid ColumnDefinitions="56,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                <TextBlock Text="Guitar" VerticalAlignment="Center" />
+                <TextBlock Text="{l:T 'Guitar'}" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding SoundPresets}" SelectedItem="{Binding GuitarSound}" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="Guitar sound">
+                          AutomationProperties.Name="{l:T 'Guitar sound'}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="a:SoundPreset"><TextBlock Text="{Binding Display}" Classes="trim" /></DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Grid.Row="1" Text="Bass" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="1" Text="{l:T 'Bass'}" VerticalAlignment="Center" />
                 <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding SoundPresets}" SelectedItem="{Binding BassSound}" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="Bass sound">
+                          AutomationProperties.Name="{l:T 'Bass sound'}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="a:SoundPreset"><TextBlock Text="{Binding Display}" Classes="trim" /></DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Grid.Row="2" Text="Piano" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Text="{l:T 'Piano'}" VerticalAlignment="Center" />
                 <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding SoundPresets}" SelectedItem="{Binding PianoSound}" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="Piano sound">
+                          AutomationProperties.Name="{l:T 'Piano sound'}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="a:SoundPreset"><TextBlock Text="{Binding Display}" Classes="trim" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -92,29 +94,51 @@
 
             <Border Classes="well" Padding="10,8">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="SOUNDFONT" Classes="label" />
+                    <TextBlock Text="{l:T 'SOUNDFONT'}" Classes="label" />
                     <TextBlock Text="{Binding SoundFontName}" FontWeight="SemiBold" Classes="trim" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Classes="ghost small" Click="OnLoadSoundFont" ToolTip.Tip="Use your own .sf2 file">
+                        <Button Classes="ghost small" Click="OnLoadSoundFont" ToolTip.Tip="{l:T 'Use your own .sf2 file'}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <c:StrokeIcon Kind="folder" Width="15" Height="15" />
-                                <TextBlock Text="Load .sf2…" VerticalAlignment="Center" />
+                                <TextBlock Text="{l:T 'Load .sf2…'}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="ghost small" Content="Use built-in" Command="{Binding UseBuiltInSoundFontCommand}"
+                        <Button Classes="ghost small" Content="{l:T 'Use built-in'}" Command="{Binding UseBuiltInSoundFontCommand}"
                                 IsVisible="{Binding HasCustomSoundFont}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <Button Classes="ghost small" Click="OnExportMidi" HorizontalAlignment="Left" ToolTip.Tip="Save the progression as a .mid file (for Ableton, a score editor …)">
+            <Button Classes="ghost small" Click="OnExportMidi" HorizontalAlignment="Left" ToolTip.Tip="{l:T 'Save the progression as a .mid file (for Ableton, a score editor …)'}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <c:StrokeIcon Kind="export" Width="15" Height="15" />
-                    <TextBlock Text="Export the progression as MIDI…" VerticalAlignment="Center" />
+                    <TextBlock Text="{l:T 'Export the progression as MIDI…'}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </StackPanel>
 
+
+        <!-- ── MIDI keyboard ── -->
+        <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding #TabMidi.IsChecked}">
+            <TextBlock Text="{l:T 'MIDI KEYBOARD'}" Classes="label" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <ComboBox ItemsSource="{Binding MidiDevices}" SelectedItem="{Binding MidiDevice}" HorizontalAlignment="Stretch"
+                          IsEnabled="{Binding HasMidiDevices}" PlaceholderText="{l:T 'No keyboard'}" AutomationProperties.Name="{l:T 'MIDI keyboard'}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Classes="trim" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1" Classes="ghost small" Content="{l:T 'Look again'}" Command="{Binding RefreshMidiCommand}" IsEnabled="{Binding MidiSupported}" />
+            </Grid>
+            <TextBlock Text="{Binding MidiStatus}" Classes="wrap muted" FontSize="12" />
+            <CheckBox Content="{l:T 'Play it through Tootnote'}" IsChecked="{Binding MidiMonitor}"
+                      ToolTip.Tip="{l:T 'Turn this off if your keyboard has its own speakers.'}" />
+            <Border Classes="well" Padding="10,8" MinHeight="40">
+                <TextBlock Text="{Binding MidiHeld}" Classes="mono trim" FontSize="15" VerticalAlignment="Center" />
+            </Border>
+            <Button Classes="ghost" Content="{l:T 'Identify what I play'}" Command="{Binding OpenIdentifyCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+        </StackPanel>
         <TextBlock Grid.Row="2" x:Name="ActionText" Classes="wrap" FontSize="12" Foreground="{x:Static theme:Palette.AccentBrush}" IsVisible="False" />
         <TextBlock Grid.Row="3" Text="{Binding SoundStatus}" Classes="faint wrap" FontSize="11" />
     </Grid>

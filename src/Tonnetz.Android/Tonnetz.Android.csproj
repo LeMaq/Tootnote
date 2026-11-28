@@ -5,11 +5,11 @@
     <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationId>com.tonnetz.app</ApplicationId>
-    <ApplicationTitle>Tonnetz</ApplicationTitle>
+    <ApplicationId>com.tootnote.app</ApplicationId>
+    <ApplicationTitle>Tootnote</ApplicationTitle>
     <!-- Bump ApplicationVersion for every release you install over an older one -->
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.4.1</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.6</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
   </PropertyGroup>

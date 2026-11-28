@@ -1,0 +1,104 @@
+{
+ "pitch": [
+  "Note e altezza",
+  "Una nota è una frequenza. Raddoppiare la frequenza dà la stessa nota un’ottava sopra; le 12 note in mezzo sono distanziate da rapporti uguali.",
+  "Temperamento equabile: ogni semitono moltiplica la frequenza per 2^(1/12) ≈ 1,059463. A4 = 440 Hz, A♯4 = 466,16 Hz, A5 = 880 Hz. Il Do centrale (C4) = 261,63 Hz. Un semitono = 100 cent.",
+  "Ogni elenco di note in Tootnote mostra la frequenza esatta in Hz. Tocca un tasto del pianoforte per sentirlo."
+ ],
+ "interval": [
+  "Intervalli",
+  "Un intervallo è la distanza tra due note, contata in semitoni e chiamata secondo le lettere che abbraccia: C→E è una terza maggiore (4 semitoni), C→E♭ una terza minore (3).",
+  "I rapporti di frequenza semplici suonano morbidi: ottava 2:1 (12 semitoni), quinta 3:2 (7; 701,96 cent pura, 700 temperata), quarta 4:3 (5), terza maggiore 5:4 (386,31 cent pura, 400 temperata). Il tritono (6 semitoni) non ha un rapporto semplice: da qui la sua tensione.",
+  "Teoria › Accordo elenca ogni nota dell’accordo con il suo intervallo dalla fondamentale."
+ ],
+ "scale": [
+  "Scale",
+  "Una scala è l’insieme di note che un brano usa soprattutto. La scala maggiore si costruisce T T S T T T S (T = tono, 2 semitoni; S = semitono, 1).",
+  "C maggiore: C D E F G A B — 7 delle 12 note; i passi sommano 12 semitoni, un’ottava. Impilate per quinte sono F C G D A E B: sette vicine sul circolo delle quinte.",
+  "Il pannello tonalità mostra la scala usata dalla tua progressione, con il grado di ogni nota."
+ ],
+ "chord": [
+  "Accordi e triadi",
+  "Un accordo sono tre o più note che suonano insieme. Una triade sovrappone due terze: fondamentale, terza e quinta.",
+  "Maggiore = 4 + 3 semitoni (C E G, frequenze ≈ 4:5:6); minore = 3 + 4 (C E♭ G); diminuita = 3 + 3 (B D F); aumentata = 4 + 4 (C E G♯).",
+  "Teoria › Accordo › Aggiungi mostra quali accordi forma una nota in più. Tocca una riga per sentire prima → dopo."
+ ],
+ "key-signature": [
+  "Armature di chiave",
+  "L’armatura scrive i diesis o i bemolli di una tonalità una volta sola, all’inizio del pentagramma, invece che su ogni nota.",
+  "Ogni passo in senso orario sul circolo delle quinte aggiunge un diesis (G 1♯, D 2♯ … C♯ 7♯); ogni passo antiorario aggiunge un bemolle (F 1♭ … C♭ 7♭). I diesis entrano nell’ordine F C G D A E B, i bemolli al contrario: B E A D G C F.",
+  "Il pannello tonalità mostra l’armatura; il centro del circolo mostra quanti ♯ o ♭."
+ ],
+ "chord-quality": [
+  "Tipi di accordo ed estensioni",
+  "Sovrapporre altre terze a una triade dà le settime e le estensioni: 7, 9, 11, 13. La sigla le nomina: Cmaj7, C7, Cm7, Cm7♭5, C9 …",
+  "La maj7 sta 11 semitoni sopra la fondamentale (B su C), la ♭7 a 10 (B♭). 9 = 2 + 12, 11 = 5 + 12, 13 = 9 + 12: le estensioni sono le altre note della scala un’ottava sopra. Un’estensione un semitono sopra una nota dell’accordo (una ♭9) stride: una \"nota da evitare\".",
+  "Il selettore di accordi elenca ogni tipo per famiglia, ciascuno con la sua formula (1 3 5 ♭7 …)."
+ ],
+ "inversion": [
+  "Rivolti e accordi con basso",
+  "Un rivolto mette al basso una nota dell’accordo diversa dalla fondamentale. La sigla con barra lo scrive: C/E è Do maggiore con E al basso.",
+  "Stato fondamentale C E G, 1º rivolto E G C, 2º rivolto G C E. La nota al basso decide quanto è stabile; i rivolti fanno muovere il basso per gradi (C – C/B – Am).",
+  "Scegli una nota al basso nel selettore di accordi. Riconosci dà un nome a qualsiasi nota suoni, rivolti compresi."
+ ],
+ "degree-roman": [
+  "Gradi e numeri romani",
+  "I numeri romani chiamano un accordo secondo il suo posto nella tonalità: in C maggiore Dm è ii e G7 è V7. Maiuscolo = maggiore, minuscolo = minore, ° = diminuito.",
+  "Le triadi di una tonalità maggiore sono I ii iii IV V vi vii°. I numeri non dipendono dalla tonalità, quindi C–Am–F–G e G–Em–C–D sono la stessa progressione: I–vi–IV–V.",
+  "Ogni battuta della progressione mostra il suo numero, nel colore della sua funzione."
+ ],
+ "function": [
+  "Tonica, predominante, dominante",
+  "Gli accordi hanno ruoli: la tonica (T) è riposo, la predominante (PD) si allontana, la dominante (D) vuole tornare a casa.",
+  "Il V contiene la sensibile (B in C maggiore), un semitono sotto la tonica; con la sua settima (F) forma un tritono, B–F (6 semitoni), che si risolve verso l’interno in C–E. Questa attrazione è il motivo per cui V → I chiude le frasi.",
+  "I colori delle battute e del circolo mostrano la funzione; Teoria › Dopo mostra cosa segue di solito."
+ ],
+ "circle-of-fifths": [
+  "Il circolo delle quinte",
+  "Le 12 tonalità in cerchio, ognuna a una quinta dalle vicine; tonalità vicine condividono 6 delle loro 7 note.",
+  "Una quinta pura è 3:2 (A4 440 Hz → E5 660 Hz; temperata 659,26 Hz). Posizione = classe di altezza × 7 mod 12: 7 e 12 non hanno fattori comuni, quindi i passi toccano tutte le 12 note. Dodici quinte pure superano sette ottave del comma pitagorico, 23,46 cent; il temperamento equabile restringe ogni quinta di 1,955 cent per chiudere il cerchio.",
+  "Teoria › Circolo: accordi maggiori fuori, relativi minori al centro, diminuiti dentro; i sette accordi della tua tonalità formano uno spicchio."
+ ],
+ "mode": [
+  "Modi",
+  "Un modo è una scala che parte da un’altra delle sue note. I sette modi della scala maggiore, dal più chiaro al più scuro: lidio, ionico, misolidio, dorico, eolio, frigio, locrio.",
+  "Ogni passo più scuro abbassa una nota: lidio (♯4) → ionico → misolidio (♭7) → dorico (♭3) → eolio (♭6) → frigio (♭2) → locrio (♭5). Con la tonica fissa, ogni passo è un passo antiorario sul circolo delle quinte. La nota cambiata è il colore del modo.",
+  "Cambia il modo dal pannello tonalità: ascolta la stessa progressione in un altro modo, prima e dopo."
+ ],
+ "voicing": [
+  "Disposizioni e diteggiature",
+  "Una disposizione (voicing) è l’insieme esatto di note, ottave e ordine con cui si suona un accordo. Un accordo ne ha molte.",
+  "Cmaj7 può essere C E G B (stretta: entro un’ottava) o C G B E (lata: su due ottave). Sulla chitarra ogni corda suona una nota, quindi ogni diteggiatura è una disposizione; Tootnote valuta le diteggiature per estensione e posizione (difficoltà 1–5).",
+  "Il pannello Diteggiatura scorre tutte le diteggiature; il pianoforte offre disposizioni per ogni mano."
+ ],
+ "secondary-dominant": [
+  "Dominanti secondarie",
+  "Una dominante secondaria è il V di un accordo diverso dalla tonica: in C maggiore, A7 (V/ii) porta a Dm.",
+  "A7 contiene C♯, un semitono sotto D: la stessa attrazione della sensibile di B → C, presa in prestito per un momento. Sul circolo, il V di qualsiasi accordo è un passo in senso orario.",
+  "Teoria › Circolo › V di: le celle tratteggiate sono le dominanti degli accordi della tonalità."
+ ],
+ "borrowed-chord": [
+  "Accordi in prestito",
+  "Un accordo in prestito viene dalla tonalità omonima — stessa tonica, altro modo: in C maggiore, Fm, A♭ e B♭ vengono da C minore.",
+  "Fm in C maggiore contiene A♭, un semitono sopra G: scende a G (A♭ → G), il suono \"plagale minore\" di iv → I. Prendere in prestito cambia una o due note e mantiene la tonica.",
+  "Teoria › Circolo › Prestiti li evidenzia; Dopo › Verso ne propone alcuni come avvicinamento."
+ ],
+ "voice-leading": [
+  "Condotta delle voci e Tonnetz",
+  "La condotta delle voci è il modo in cui ogni nota si muove da un accordo al successivo. I cambi più morbidi muovono una nota di un piccolo passo.",
+  "Il Tonnetz (Euler, 1739) dispone le note su una griglia in cui le triadi sono triangoli. Triangoli vicini condividono due note: P (C ↔ Cm, E → E♭), L (C ↔ Em, C → B), R (C ↔ Am, G → A). Catene di queste mosse raggiungono ogni triade maggiore e minore.",
+  "Teoria › Accordo › Sposta: ogni accordo a una nota di distanza, con P, L e R segnati."
+ ],
+ "chord-scale": [
+  "Cosa suonare su un accordo",
+  "Una scala dell’accordo è la scala con cui improvvisi su un accordo: le note dell’accordo più quelle in mezzo.",
+  "Su G7 in C maggiore va bene G misolidio (G A B C D E F): 1 3 5 ♭7 più 9, 11, 13. C (l’11) è un semitono sopra B (la terza), quindi è una nota da evitare su cui fermarsi.",
+  "Teoria › Scale elenca le scale per l’accordo scelto con tensioni e note da evitare; ▶ suona la scala sopra."
+ ],
+ "approach": [
+  "Accordi di avvicinamento",
+  "Un accordo di avvicinamento sta subito prima di un accordo obiettivo e tira verso di esso: la sua dominante, un diminuito un semitono sotto, un sostituto di tritono …",
+  "Verso C: G7 (B → C, F → E), B°7 (ogni nota avanza verso C maggiore), D♭7 (condivide il tritono B–F con G7; il basso scivola D♭ → C). Tutti muovono le voci per semitoni verso l’obiettivo.",
+  "Teoria › Dopo › Verso: modi di entrare nella battuta successiva, con le note che si muovono. Tocca per sentire, + per inserire."
+ ]
+}

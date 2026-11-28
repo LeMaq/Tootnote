@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+	<!-- No permissions: the app works offline. Links (source code, support) open in the browser via an intent;
+	     Android 11+ needs this <queries> entry to see that a browser exists. -->
+	<!-- MIDI keyboards (USB / Bluetooth) when the device supports them; the app installs without -->
+	<uses-feature android:name="android.software.midi" android:required="false" />
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" />
+		</intent>
+	</queries>
+	<application android:label="Tootnote" android:icon="@drawable/icon" />
+</manifest>

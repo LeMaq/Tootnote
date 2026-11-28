@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 public enum PickerMode { Replace, InsertAfter, Append }
@@ -26,14 +28,14 @@ public partial class ChordPickerViewModel : ObservableObject
         Mode = mode;
         Title = mode switch
         {
-            PickerMode.Replace => $"Replace bar {barNumber}",
-            PickerMode.InsertAfter => $"Insert after bar {barNumber}",
-            _ => "Add a chord"
+            PickerMode.Replace => L.F("Replace bar {0}", barNumber),
+            PickerMode.InsertAfter => L.F("Insert after bar {0}", barNumber),
+            _ => L.T("Add a chord")
         };
-        Subtitle = current is null ? $"Key: {key.Name}" : $"Currently {current.Symbol} · key {key.Name}";
+        Subtitle = current is null ? L.F("Key: {0}", key.Name) : L.F("Currently {0} · key {1}", current.Symbol, key.Name);
         ConfirmText = mode switch { PickerMode.Replace => "Replace", PickerMode.InsertAfter => "Insert", _ => "Add" };
         ShowInsertAfter = mode == PickerMode.Replace;
-        OnlyInKeyText = $"Only chords in {key.Name}";
+        OnlyInKeyText = L.F("Only chords in {0}", key.Name);
 
         // circle of fifths: C at the top, clockwise
         string[] names = { "C", "G", "D", "A", "E", "B", "F♯", "D♭", "A♭", "E♭", "B♭", "F" };
@@ -47,11 +49,11 @@ public partial class ChordPickerViewModel : ObservableObject
 
         Families = new[]
         {
-            new FamilyTab("Major", new[] { ChordFamily.Major }),
-            new FamilyTab("Minor", new[] { ChordFamily.Minor }),
-            new FamilyTab("Dominant", new[] { ChordFamily.Dominant }),
-            new FamilyTab("Diminished", new[] { ChordFamily.Diminished, ChordFamily.HalfDiminished }),
-            new FamilyTab("Sus · aug · power", new[] { ChordFamily.Suspended, ChordFamily.Augmented, ChordFamily.Power }),
+            new FamilyTab(L.T("Major"), new[] { ChordFamily.Major }),
+            new FamilyTab(L.T("Minor"), new[] { ChordFamily.Minor }),
+            new FamilyTab(L.T("Dominant"), new[] { ChordFamily.Dominant }),
+            new FamilyTab(L.T("Diminished"), new[] { ChordFamily.Diminished, ChordFamily.HalfDiminished }),
+            new FamilyTab(L.T("Sus · aug · power"), new[] { ChordFamily.Suspended, ChordFamily.Augmented, ChordFamily.Power }),
         };
 
         var start = current ?? key.Harmonize()[0];
@@ -112,7 +114,7 @@ public partial class ChordPickerViewModel : ObservableObject
             PreviewVoicing = FrettedVoicer.Best(chord, Tuning.GuitarStandard);
             int shapes = FrettedVoicer.Voicings(chord, Tuning.GuitarStandard).Count;
             bool inKey = (chord.Mask & ~_key.Mask) == 0;
-            PreviewInfo = $"{chord.Quality.Formula} · {shapes} guitar shapes · {(inKey ? "in " + _key.Name : "outside " + _key.Name)}";
+            PreviewInfo = $"{chord.Quality.Formula} · " + L.F("{0} guitar shapes", shapes) + " · " + (inKey ? L.F("in {0}", _key.Name) : L.F("outside {0}", _key.Name));
             if (!_syncing)
             {
                 _syncing = true;
@@ -128,8 +130,8 @@ public partial class ChordPickerViewModel : ObservableObject
             Preview = null;
             HasError = !string.IsNullOrWhiteSpace(value);
             PreviewSymbol = "—";
-            PreviewNotes = HasError ? $"Can't read \"{value}\" as a chord" : "Type a chord symbol";
-            PreviewInfo = "Examples: Cmaj7, F♯m7♭5, B♭13♯11, Am7/G, C7(b9,#11)";
+            PreviewNotes = HasError ? L.F("Can’t read “{0}” as a chord", value) : L.T("Type a chord symbol");
+            PreviewInfo = L.T("Examples:") + " Cmaj7, F♯m7♭5, B♭13♯11, Am7/G, C7(b9,#11)";
             PreviewVoicing = null;
         }
         OnPropertyChanged(nameof(CanConfirm));
@@ -168,7 +170,7 @@ public partial class ChordPickerViewModel : ObservableObject
         var root = RootNote;
         var q = Qualities.FirstOrDefault(x => x.IsSelected)?.Quality ?? ChordCatalog.Major;
         BassOptions.Clear();
-        BassOptions.Add(new BassItem($"Root ({root.Name})", null) { IsSelected = bass is null });
+        BassOptions.Add(new BassItem(L.F("Root ({0})", root.Name), null) { IsSelected = bass is null });
         foreach (var t in new Chord(root, q).Tones.Skip(1).Take(6))
             BassOptions.Add(new BassItem($"{t.Note.Name} · {t.Label}", t.Note) { IsSelected = bass is { } b && b.PitchClass == t.Note.PitchClass });
         OnPropertyChanged(nameof(SelectedBassOption));

@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:l="using:Tonnetz.App.Localization"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tonnetz.App.ViewModels"
              xmlns:c="using:Tonnetz.App.Controls"
@@ -13,11 +14,10 @@
             <Border x:Name="IdHeaderBorder" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="24,14">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                     <StackPanel Spacing="2">
-                        <TextBlock Text="Identify a chord" Classes="head trim" FontSize="22" />
-                        <TextBlock Text="Tap the keys you played. The lowest note is the bass." Classes="muted trim"
-                                   ToolTip.Tip="Tap the keys you played. The lowest note is the bass." />
+                        <TextBlock Text="{l:T 'Identify a chord'}" Classes="head trim" FontSize="22" />
+                        <TextBlock Text="{Binding Subtitle}" Classes="muted trim" ToolTip.Tip="{Binding Subtitle}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" AutomationProperties.Name="Close"
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" AutomationProperties.Name="{l:T 'Close'}"
                             VerticalAlignment="Center"><c:StrokeIcon Kind="close" /></Button>
                 </Grid>
             </Border>
@@ -25,19 +25,19 @@
             <Grid x:Name="IdBody" Grid.Row="1" Margin="24,16" RowSpacing="12" ColumnSpacing="20">
                 <!-- octave switch (phones: one octave of touch-sized keys at a time) -->
                 <Grid x:Name="OctaveNav" ColumnDefinitions="Auto,*,Auto" IsVisible="False">
-                    <Button Classes="ghost icon small" Click="OnOctaveDown" AutomationProperties.Name="Lower octave"><c:StrokeIcon Kind="left" Width="16" Height="16" /></Button>
+                    <Button Classes="ghost icon small" Click="OnOctaveDown" AutomationProperties.Name="{l:T 'Lower octave'}"><c:StrokeIcon Kind="left" Width="16" Height="16" /></Button>
                     <TextBlock x:Name="OctaveText" Grid.Column="1" Classes="mono muted" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Classes="ghost icon small" Click="OnOctaveUp" AutomationProperties.Name="Higher octave"><c:StrokeIcon Kind="right" Width="16" Height="16" /></Button>
+                    <Button Grid.Column="2" Classes="ghost icon small" Click="OnOctaveUp" AutomationProperties.Name="{l:T 'Higher octave'}"><c:StrokeIcon Kind="right" Width="16" Height="16" /></Button>
                 </Grid>
 
                 <c:PianoKeyboard x:Name="Keys" Marks="{Binding Marks}" BassMidi="{Binding BassMidi}"
                                  KeyCommand="{Binding ToggleKeyCommand}" KeyAspect="5.4" Cursor="Hand" />
 
                 <Grid x:Name="InputRow" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                    <TextBlock x:Name="TypeLabel" Text="Or type notes" Classes="muted" VerticalAlignment="Center" />
-                    <TextBox Grid.Column="1" Text="{Binding Typed}" FontFamily="{x:Static theme:Palette.Mono}" PlaceholderText="or type notes: G C E"
-                             AutomationProperties.Name="Notes" />
-                    <Button Grid.Column="2" Classes="ghost" Content="Clear" MinHeight="40" Command="{Binding ClearCommand}" />
+                    <TextBlock x:Name="TypeLabel" Text="{l:T 'Or type notes'}" Classes="muted" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding Typed}" FontFamily="{x:Static theme:Palette.Mono}" PlaceholderText="{l:T 'or type notes: G C E'}"
+                             AutomationProperties.Name="{l:T 'Notes'}" />
+                    <Button Grid.Column="2" Classes="ghost" Content="{l:T 'Clear'}" MinHeight="40" Command="{Binding ClearCommand}" />
                 </Grid>
 
                 <TextBlock x:Name="PlayedText" Text="{Binding Played}" Classes="faint trim" />
@@ -80,16 +80,16 @@
                 <Grid x:Name="ListsArea" ColumnDefinitions="*,*" RowDefinitions="Auto,*" ColumnSpacing="20" RowSpacing="8" IsVisible="{Binding HasResult}">
                     <Border x:Name="ListSwitch" Classes="segment" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" IsVisible="False">
                         <c:EvenGrid Rows="1" Spacing="2">
-                            <RadioButton x:Name="ListTabReadings" Classes="seg" GroupName="idlists" Content="Other readings" IsChecked="True"
+                            <RadioButton x:Name="ListTabReadings" Classes="seg" GroupName="idlists" Content="{l:T 'Other readings'}" IsChecked="True"
                                          HorizontalAlignment="Stretch" IsCheckedChanged="OnListTabChanged" />
-                            <RadioButton x:Name="ListTabAdd" Classes="seg" GroupName="idlists" Content="Add one note"
+                            <RadioButton x:Name="ListTabAdd" Classes="seg" GroupName="idlists" Content="{l:T 'Add one note'}"
                                          HorizontalAlignment="Stretch" IsCheckedChanged="OnListTabChanged" />
                         </c:EvenGrid>
                     </Border>
 
                     <Grid x:Name="OtherReadings" Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="4">
                         <Grid ColumnDefinitions="*,Auto" Height="28">
-                            <TextBlock Text="OTHER READINGS" Classes="label" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:T 'OTHER READINGS'}" Classes="label" VerticalAlignment="Center" />
                             <c:Pager Grid.Column="1" Target="{Binding #ReadingList}" />
                         </Grid>
                         <c:PagedItems x:Name="ReadingList" Grid.Row="1" ItemsSource="{Binding OtherMatches}" Spacing="0">
@@ -111,7 +111,7 @@
 
                     <Grid x:Name="AddOnePanel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="4">
                         <Grid ColumnDefinitions="*,Auto" Height="28">
-                            <TextBlock Text="ADD ONE NOTE" Classes="label" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:T 'ADD ONE NOTE'}" Classes="label" VerticalAlignment="Center" />
                             <c:Pager Grid.Column="1" Target="{Binding #AddOneList}" />
                         </Grid>
                         <TextBlock Grid.Row="1" Text="{Binding AddOneEmptyText}" Classes="faint wrap" IsVisible="{Binding !HasAddOne}" />
@@ -137,7 +137,7 @@
                 <Button Classes="primary" HorizontalAlignment="Right" Command="{Binding AddToProgressionCommand}" IsEnabled="{Binding HasResult}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <c:StrokeIcon Kind="plus" />
-                        <TextBlock Text="Add to the progression" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T 'Add to the progression'}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Border>

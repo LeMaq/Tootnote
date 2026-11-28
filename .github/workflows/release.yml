@@ -1,0 +1,51 @@
+# Builds every platform and publishes a GitHub Release when a version tag is pushed:
+#   git tag v0.6.0 && git push origin v0.6.0
+# Needs two repository secrets (Settings › Secrets › Actions), so the APK is signed with YOUR key and installs over
+# earlier versions:  ANDROID_KEYSTORE_BASE64  (base64 of signing/tonnetz.keystore)  and  ANDROID_KEYSTORE_PASSWORD.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - name: Tests
+        run: dotnet test
+      - name: Windows, Linux, macOS
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          dotnet publish src/Tonnetz.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/_build/win-x64
+          mkdir -p publish && cp publish/_build/win-x64/Tootnote.exe "publish/Tootnote-$v-windows-x64.exe"
+          sudo apt-get install -y zip
+          ./build-linux-mac.sh
+      - name: Android (signed APK for GitHub, AAB without the donation link for Google Play)
+        env:
+          KSPASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          dotnet workload install android
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/tonnetz.keystore"
+          code=$(( ($(date +%s) - $(date -d 2026-01-01 +%s)) / 60 ))
+          sign="-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/tonnetz.keystore -p:AndroidSigningKeyAlias=tonnetz -p:AndroidSigningStorePass=env:KSPASS -p:AndroidSigningKeyPass=env:KSPASS"
+          dotnet publish src/Tonnetz.Android -c Release -f net10.0-android -p:ApplicationVersion=$code $sign -o publish/_build/apk
+          cp publish/_build/apk/*-Signed.apk "publish/Tootnote-$v-android.apk"
+          dotnet publish src/Tonnetz.Android -c Release -f net10.0-android -p:ApplicationVersion=$code $sign \
+            -p:AndroidPackageFormat=aab -p:StoreBuild=true -o publish/_build/aab
+          cp publish/_build/aab/*-Signed.aab "publish/Tootnote-$v-googleplay.aab"
+      - name: Checksums
+        run: cd publish && sha256sum Tootnote-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            publish/Tootnote-*
+            publish/SHA256SUMS.txt

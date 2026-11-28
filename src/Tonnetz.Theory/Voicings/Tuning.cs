@@ -18,6 +18,26 @@ public sealed record Tuning(string Name, InstrumentKind Instrument, IReadOnlyLis
     }
 
     public string Notation => Strings.Select(s => s.Note.Name).Join(" ");
+
+    /// <summary>Scientific names of the open strings ("E2 A2 D3 G3 B3 E4"), for saving and for <see cref="Custom"/>.</summary>
+    public string PitchList => Strings.Select(s => s.Note.AsciiName + s.Octave).Join(" ");
+
+    /// <summary>
+    /// The instrument with a capo on fret <paramref name="capo"/>: every open string sounds <paramref name="capo"/>
+    /// semitones higher and fret numbers count from the capo (fret 0 = the capo), so shapes come out as the hand plays
+    /// them. Capo 0 is the tuning itself.
+    /// </summary>
+    public Tuning WithCapo(int capo)
+    {
+        if (capo <= 0) return this;
+        capo = Math.Min(capo, Frets - 5);
+        return this with
+        {
+            Name = $"{Name} · capo {capo}",
+            Strings = Strings.Select(p => Pitch.FromMidi(p.Midi + capo, SpellingPreference.Flats)).ToList(),
+            Frets = Frets - capo,
+        };
+    }
     public override string ToString() => $"{Name} ({Notation})";
 
     public static Tuning Custom(string name, InstrumentKind kind, string pitches, int frets = 22)

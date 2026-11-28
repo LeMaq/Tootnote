@@ -3,7 +3,7 @@
         xmlns:views="using:Tonnetz.App.Views"
         xmlns:theme="using:Tonnetz.App.Theme"
         x:Class="Tonnetz.App.Views.MainWindow"
-        Title="Tonnetz"
+        Title="Tootnote"
         Icon="/Assets/tonnetz.ico"
         Width="1440" Height="960" MinWidth="1024" MinHeight="680"
         WindowStartupLocation="CenterScreen"

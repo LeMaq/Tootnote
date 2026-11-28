@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             xmlns:app="using:Tonnetz.App"
+             x:Class="Tonnetz.App.Views.ViewSettingsView"
+             x:DataType="vm:MainViewModel">
+    <!-- The View menu: level, language, what is shown, and the learning tools. Two short tabs, no scrolling. -->
+    <Grid Width="320" RowDefinitions="Auto,Auto" RowSpacing="12">
+        <Border Classes="segment" HorizontalAlignment="Stretch">
+            <c:EvenGrid Rows="1" Spacing="2">
+                <RadioButton x:Name="TabView" Classes="seg" GroupName="viewtabs" Content="{l:T 'View'}" IsChecked="True" HorizontalAlignment="Stretch" />
+                <RadioButton x:Name="TabLearn" Classes="seg" GroupName="viewtabs" Content="{l:T 'Learn'}" HorizontalAlignment="Stretch" />
+                <RadioButton x:Name="TabAbout" Classes="seg" GroupName="viewtabs" Content="{l:T 'About'}" HorizontalAlignment="Stretch" />
+            </c:EvenGrid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding #TabView.IsChecked}">
+            <TextBlock Text="{l:T 'LEVEL'}" Classes="label" />
+            <Border Classes="segment" HorizontalAlignment="Stretch">
+                <c:EvenGrid Rows="1" Spacing="2">
+                    <RadioButton Classes="seg" GroupName="level" Content="{l:T 'Beginner'}" IsChecked="{Binding IsBeginner}" HorizontalAlignment="Stretch" />
+                    <RadioButton Classes="seg" GroupName="level" Content="{l:T 'Player'}" IsChecked="{Binding IsPlayer}" HorizontalAlignment="Stretch" />
+                    <RadioButton Classes="seg" GroupName="level" Content="{l:T 'Theory nerd'}" IsChecked="{Binding IsNerd}" HorizontalAlignment="Stretch" />
+                </c:EvenGrid>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Text="{l:T 'Language'}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{l:T 'Language'}" />
+            </Grid>
+            <TextBlock Text="{l:T 'SHOW'}" Classes="label" />
+            <c:EvenGrid Columns="2" Spacing="4">
+                <CheckBox Content="{l:T 'Key panel'}" IsChecked="{Binding ShowKeyPanel}" />
+                <CheckBox Content="{l:T 'Theory panel'}" IsChecked="{Binding ShowTheoryPanel}" />
+                <CheckBox Content="{l:T 'Roman numerals'}" IsChecked="{Binding ShowRoman}" />
+                <CheckBox Content="{l:T '? explanations'}" IsChecked="{Binding LearnLens}" />
+            </c:EvenGrid>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding #TabLearn.IsChecked}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <c:TootView Mood="Point" Width="44" Height="53" />
+                <TextBlock Grid.Column="1" Text="{Binding LearnNextText}" Classes="wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </Grid>
+            <Button Classes="primary" Content="{l:T 'Open it'}" Command="{Binding OpenLearnNextCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Classes="ghost" Content="{l:T 'Test what I know'}" Command="{Binding StartTestCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Classes="ghost" Content="{l:T 'Show me around again'}" Command="{Binding StartTourCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Classes="ghost" Content="{l:T 'Welcome screen'}" Command="{Binding ShowWelcomeCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding #TabAbout.IsChecked}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <c:TootView Mood="Cheer" Width="44" Height="53" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="AboutTitle" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Text="{l:T 'Free and open source'}" Classes="wrap muted" />
+                    <TextBlock x:Name="AboutLicense" Classes="muted wrap" FontSize="11" />
+                </StackPanel>
+            </Grid>
+            <TextBlock x:Name="AboutAuthor" Classes="wrap" />
+            <Button Classes="primary" Content="{l:T 'Support Tootnote'}" Click="OnSupport" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" IsVisible="{x:Static app:AppInfo.HasSupport}" />
+            <c:EvenGrid Columns="2" Spacing="6">
+                <Button Classes="ghost" Content="{l:T 'Source code'}" Click="OnSource" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
+                <Button Classes="ghost" Content="{l:T 'Licences'}" Click="OnNotices" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
+            </c:EvenGrid>
+            <TextBlock Text="{l:T 'Built with'}" Classes="label" />
+            <TextBlock Text="{x:Static app:AppInfo.Credits}" Classes="wrap muted" FontSize="12" />
+        </StackPanel>
+    </Grid>
+</UserControl>

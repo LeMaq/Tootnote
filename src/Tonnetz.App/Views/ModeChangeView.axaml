@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.ModeChangeView"
+             x:DataType="vm:ModeChangeViewModel"
+             x:Name="ModeDialog">
+    <!-- Change the mode of the whole progression. Fixed size: the modes and the bars are paged. -->
+    <UserControl.Styles>
+        <Style Selector="Button.modecard"><Setter Property="MinHeight" Value="52" /></Style>
+        <Style Selector="Grid.short Button.modecard"><Setter Property="MinHeight" Value="36" /></Style>
+        <Style Selector="Grid.short TextBlock.modediff"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Border.shiftrow"><Setter Property="MinHeight" Value="44" /></Style>
+        <Style Selector="Grid.short Border.shiftrow"><Setter Property="MinHeight" Value="30" /><Setter Property="Padding" Value="10,3" /></Style>
+        <Style Selector="Grid.short TextBlock.shiftflag"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Grid.short"><Setter Property="RowSpacing" Value="5" /></Style>
+    </UserControl.Styles>
+    <Border Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="980" MaxHeight="820" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Border BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{l:T 'Change the mode'}" Classes="head trim" FontSize="21" />
+                        <TextBlock Text="{Binding HomeText}" Classes="muted trim" />
+                    </StackPanel>
+                    <c:HelpBadge Grid.Column="1" Concept="mode" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CancelCommand}" AutomationProperties.Name="{l:T 'Close'}"
+                            VerticalAlignment="Top"><c:StrokeIcon Kind="close" /></Button>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="ModeBody" Grid.Row="1" Margin="20,12" RowDefinitions="Auto,Auto,*,Auto,*" RowSpacing="10">
+                <WrapPanel x:Name="ModeTop" Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="{l:T 'Home note'}" VerticalAlignment="Center" ToolTip.Tip="{l:T 'The note the music rests on. F Lydian and C Ionian use the same notes: choose which one is home.'}" />
+                        <ComboBox ItemsSource="{Binding Tonics}" SelectedItem="{Binding Tonic}" MinWidth="80" AutomationProperties.Name="{l:T 'Home note'}" />
+                    </StackPanel>
+                    <Border Classes="segment">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <RadioButton Classes="seg" GroupName="shiftkind" Content="{l:T 'Same home note'}" IsChecked="{Binding Parallel}"
+                                         ToolTip.Tip="{l:T 'Keep the home note, change the notes: every chord is rebuilt (C Ionian → C Dorian)'}" />
+                            <RadioButton Classes="seg" GroupName="shiftkind" Content="{l:T 'Same notes'}" IsChecked="{Binding Relative}"
+                                         ToolTip.Tip="{l:T 'Keep the notes and chords, move home (C Ionian → A Aeolian)'}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{l:T 'MODES, BRIGHTEST TO DARKEST'}" Classes="label trim" VerticalAlignment="Center" IsVisible="{Binding Parallel}" />
+                    <TextBlock Text="{l:T 'NEW HOME NOTE'}" Classes="label trim" VerticalAlignment="Center" IsVisible="{Binding Relative}" />
+                    <Panel Grid.Column="1">
+                        <c:Pager Target="{Binding #ModeList}" IsVisible="{Binding Parallel}" />
+                        <c:Pager Target="{Binding #RelativeList}" IsVisible="{Binding Relative}" />
+                    </Panel>
+                </Grid>
+                <c:PagedItems x:Name="ModeList" Grid.Row="2" ItemsSource="{Binding Modes}" Columns="3" MinColumnWidth="150" Spacing="8" IsVisible="{Binding Parallel}">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:ModeOption">
+                            <Button Classes="surface modecard" Classes.selected="{Binding IsSelected}" HorizontalAlignment="Stretch"
+                                    Command="{Binding #ModeDialog.((vm:ModeChangeViewModel)DataContext).PickModeCommand}" CommandParameter="{Binding}">
+                                <StackPanel Margin="10,6" Spacing="1">
+                                    <TextBlock Text="{Binding Title}" Classes="head trim" FontSize="15" />
+                                    <TextBlock Text="{Binding Difference}" Classes="mono trim modediff" FontSize="11" Foreground="{x:Static theme:Palette.MutedBrush}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+                <c:PagedItems x:Name="RelativeList" Grid.Row="2" ItemsSource="{Binding Relatives}" Columns="4" MinColumnWidth="130" Spacing="8" IsVisible="{Binding Relative}">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:RelativeOption">
+                            <Button Classes="surface" Classes.selected="{Binding IsSelected}" MinHeight="44" HorizontalAlignment="Stretch"
+                                    Command="{Binding #ModeDialog.((vm:ModeChangeViewModel)DataContext).PickRelativeCommand}" CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Title}" Classes="head trim" FontSize="15" Margin="10,6" />
+                            </Button>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <StackPanel Spacing="1" ToolTip.Tip="{Binding Summary}">
+                        <TextBlock Text="{Binding SummaryKeys}" Classes="head trim" FontSize="15" />
+                        <TextBlock Text="{Binding SummaryDetail}" Classes="trim" FontSize="12" Foreground="{x:Static theme:Palette.MutedBrush}" />
+                    </StackPanel>
+                    <c:Pager Grid.Column="1" Target="{Binding #ShiftList}" VerticalAlignment="Center" />
+                </Grid>
+                <c:PagedItems x:Name="ShiftList" Grid.Row="4" ItemsSource="{Binding Rows}" Columns="2" MinColumnWidth="260" Spacing="6" Margin="0,0,0,2">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:ShiftRow">
+                            <Border Classes="shiftrow" Background="{x:Static theme:Palette.Panel2Brush}" CornerRadius="8" Padding="10,5" ToolTip.Tip="{Binding Flag}">
+                                <Grid ColumnDefinitions="22,Auto,Auto,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                                    <TextBlock Text="{Binding Number}" Classes="mono faint" FontSize="11" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding From}" Classes="head" FontSize="15" />
+                                    <TextBlock Grid.Column="2" Text="→" Foreground="{x:Static theme:Palette.FaintBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding To}" Classes="head trim" FontSize="15" Foreground="{Binding ToBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Flag}" Classes="faint trim shiftflag" FontSize="11" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+            </Grid>
+
+            <Border Grid.Row="2" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,1,0,0" Padding="20,10">
+                <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+                    <Button Classes="ghost" Command="{Binding HearBeforeCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="play" Width="15" Height="15" /><TextBlock Text="{l:T 'Before'}" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Command="{Binding HearAfterCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="play" Width="15" Height="15" /><TextBlock Text="{l:T 'After'}" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Content="{l:T 'Cancel'}" Command="{Binding CancelCommand}" />
+                    <Button Classes="accent" Content="{l:T 'Apply'}" Command="{Binding ApplyCommand}" />
+                </WrapPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

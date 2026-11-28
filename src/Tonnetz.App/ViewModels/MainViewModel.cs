@@ -7,6 +7,8 @@ using Tonnetz.App.Services;
 using Tonnetz.App.Theme;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 /// <summary>
@@ -21,17 +23,22 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<BarViewModel> Bars { get; } = new();
 
-    public MainViewModel() : this(ProgressionStore.Default(), Audio.SoundService.Shared) { }
+    public MainViewModel() : this(ProgressionStore.Default(), Audio.SoundService.Shared, Audio.MidiKeyboard.Shared) { }
 
-    public MainViewModel(ProgressionStore store, Audio.SoundService? sound = null)
+    public MainViewModel(ProgressionStore store, Audio.SoundService? sound = null, Audio.MidiKeyboard? midi = null)
     {
         _store = store;
         _sound = sound;
+        _midi = midi;
         ManualMode = ScaleCatalog.Get("Lydian");
         _loading = true;
         var data = store.Load();
         Instrument = Enum.TryParse<Instrument>(data.Instrument, out var ins) ? ins : Instrument.Guitar;
+        foreach (var ct in data.CustomTunings)
+            try { CustomTunings.Add(Tuning.Custom(ct.Name, Enum.TryParse<InstrumentKind>(ct.Kind, out var k) ? k : InstrumentKind.Guitar, ct.Strings, ct.Frets)); }
+            catch (FormatException) { }          // a damaged entry is dropped
         SetTuning(Tunings.FirstOrDefault(t => t.Name == data.Tuning) ?? Tunings[0], refresh: false);
+        _capo = Math.Clamp(data.Capo, 0, 12);
         IsAutoKey = data.AutoKey;
         ManualTonic = Tonics.Contains(data.Tonic) ? data.Tonic : "C";
         ManualMode = ScaleCatalog.Find(data.Mode) ?? ScaleCatalog.Major;
@@ -40,9 +47,16 @@ public partial class MainViewModel : ObservableObject
                 Bars.Add(new BarViewModel(c, b.Beats) { ShapeIndex = Math.Max(0, b.Shape), PianoVoicingName = b.PianoVoicing });
         if (Bars.Count == 0) Bars.Add(new BarViewModel(Chord.Parse("Cmaj7"), 4));
         LoadSoundSettings(data.Sound);
+        LoadLearnSettings(data.Learn, store.Path is not null);
+        CurrentName = data.CurrentName;
+        if (CurrentName is not null && Library.Get(CurrentName) is { } saved)
+            _savedSnapshot = string.Join(" ", saved.Bars.Select(b => $"{(Chord.TryParse(b.Symbol, out var c) && c is not null ? c.AsciiSymbol : b.Symbol)}:{b.Beats}"))
+                             + $"|{saved.AutoKey}|{saved.Tonic}|{saved.Mode}";
+        else CurrentName = null;
         _loading = false;
         SelectBar(Bars[0], audition: false);
         StartSound(data.Sound);
+        StartMidi(data.Sound);
     }
 
     // ───────────────────────── instrument & tuning ─────────────────────────
@@ -73,11 +87,68 @@ public partial class MainViewModel : ObservableObject
     public bool IsBass { get => Instrument == Instrument.Bass; set { if (value) Instrument = Instrument.Bass; } }
     public bool IsPiano { get => Instrument == Instrument.Piano; set { if (value) Instrument = Instrument.Piano; } }
     public bool IsFretted => Instrument != Instrument.Piano;
-    public string InstrumentTitle => Instrument == Instrument.Bass ? "BASS VOICING" : "GUITAR VOICING";
+    public string InstrumentTitle => Instrument == Instrument.Bass ? L.T("BASS VOICING") : L.T("GUITAR VOICING");
 
     private static readonly IReadOnlyList<Tuning> BassTunings = Tuning.Presets.Where(t => t.Instrument == InstrumentKind.Bass).ToList();
     private static readonly IReadOnlyList<Tuning> GuitarTunings = Tuning.Presets.Where(t => t.Instrument != InstrumentKind.Bass).ToList();
-    public IReadOnlyList<Tuning> Tunings => Instrument == Instrument.Bass ? BassTunings : GuitarTunings;
+
+    /// <summary>The presets for this instrument, then the user's own tunings.</summary>
+    public IReadOnlyList<Tuning> Tunings => Instrument == Instrument.Bass
+        ? BassTunings.Concat(CustomTunings.Where(t => t.Instrument == InstrumentKind.Bass)).ToList()
+        : GuitarTunings.Concat(CustomTunings.Where(t => t.Instrument != InstrumentKind.Bass)).ToList();
+
+    /// <summary>Tunings made in the tuning editor (saved with the session).</summary>
+    public List<Tuning> CustomTunings { get; } = new();
+
+    public bool IsCustomTuning => CustomTunings.Contains(_tuning);
+
+    /// <summary>
+    /// The fretboard as the hand sees it: the tuning with the capo applied (fret 0 = the capo). Shapes, the neck
+    /// and what is played all use this, so a capo on 2 shows a D chord as the C shape.
+    /// </summary>
+    public Tuning Fretboard => _fretboard ??= _tuning.WithCapo(Capo);
+    private Tuning? _fretboard;
+
+    private int _capo;
+    public int Capo
+    {
+        get => _capo;
+        set
+        {
+            value = Math.Clamp(value, 0, 12);
+            if (_capo == value) return;
+            _capo = value;
+            _fretboard = null;
+            OnPropertyChanged(nameof(Capo));
+            OnPropertyChanged(nameof(Fretboard));
+            OnPropertyChanged(nameof(CapoText));
+            OnPropertyChanged(nameof(HasCapo));
+            _voicingIndex = 0;
+            Refresh();
+        }
+    }
+
+    public bool HasCapo => Capo > 0;
+    public string CapoText => Capo > 0 ? L.F("Capo {0}", Capo) : "";
+
+    /// <summary>Adds (or replaces, by name) a tuning from the editor and switches to it.</summary>
+    public void UseCustomTuning(Tuning tuning)
+    {
+        CustomTunings.RemoveAll(t => t.Name == tuning.Name);
+        CustomTunings.Add(tuning);
+        OnPropertyChanged(nameof(Tunings));
+        SetTuning(tuning, refresh: true);
+    }
+
+    public void DeleteCustomTuning(Tuning tuning)
+    {
+        if (!CustomTunings.Remove(tuning)) return;
+        OnPropertyChanged(nameof(Tunings));
+        if (ReferenceEquals(_tuning, tuning)) SetTuning(Tunings[0], refresh: true);
+        else Save();
+    }
+
+    [RelayCommand] private void OpenTuningEditor() => Overlay = new TuningEditorViewModel(this);
 
     private Tuning _tuning = Tuning.GuitarStandard;
 
@@ -92,7 +163,10 @@ public partial class MainViewModel : ObservableObject
     {
         if (ReferenceEquals(value, _tuning)) return;
         _tuning = value;
+        _fretboard = null;
         OnPropertyChanged(nameof(SelectedTuning));
+        OnPropertyChanged(nameof(Fretboard));
+        OnPropertyChanged(nameof(IsCustomTuning));
         if (refresh) Refresh();
     }
 
@@ -106,7 +180,7 @@ public partial class MainViewModel : ObservableObject
     public partial bool IsAutoKey { get; set; } = true;
 
     public bool IsManualKey => !IsAutoKey;
-    public string KeySourceText => IsAutoKey ? "KEY · DETECTED FROM THE PROGRESSION" : "KEY · SET BY YOU";
+    public string KeySourceText => IsAutoKey ? L.T("KEY · DETECTED FROM THE PROGRESSION") : L.T("KEY · SET BY YOU");
 
     [ObservableProperty] public partial string ManualTonic { get; set; } = "F";
     [ObservableProperty] public partial ScaleType ManualMode { get; set; }
@@ -280,9 +354,9 @@ public partial class MainViewModel : ObservableObject
 
     public string LabEmptyText => LabKind switch
     {
-        "Add" => "No single added note makes another named chord.",
-        "Drop" => "Dropping a note does not leave a named chord.",
-        _ => "No one-step move makes a named chord."
+        "Add" => L.T("No single added note makes another named chord."),
+        "Drop" => L.T("Dropping a note does not leave a named chord."),
+        _ => L.T("No one-step move makes a named chord.")
     };
 
     partial void OnLabKindChanged(string value) => FilterLab();
@@ -295,7 +369,11 @@ public partial class MainViewModel : ObservableObject
 
     // ── leading into the next bar ──
     [ObservableProperty] public partial IReadOnlyList<ApproachItem> Approaches { get; set; } = Array.Empty<ApproachItem>();
-    [ObservableProperty] public partial string ApproachTarget { get; set; } = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ApproachTabText))]
+    public partial string ApproachTarget { get; set; } = "";
+
+    public string ApproachTabText => L.F("Into {0}", ApproachTarget);
 
     /// <summary>Next tab: "After" (what could follow) or "Into" (what leads into the next bar).</summary>
     [ObservableProperty]
@@ -326,6 +404,19 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand] private void InsertChord() { if (SelectedBar is { } b) Overlay = new ChordPickerViewModel(this, PickerMode.InsertAfter, b.Chord, KeyForIndex(SelectedIndex), SelectedIndex + 1); }
     [RelayCommand] private void OpenIdentify() => Overlay = new IdentifyViewModel(this);
     [RelayCommand] private void CloseOverlay() => Overlay = null;
+    [RelayCommand] private void OpenModeChange() => Overlay = new ModeChangeViewModel(this, KeyForIndex(SelectedIndex));
+
+    /// <summary>Mode change: new chords (or null to keep them) and the key to use from now on.</summary>
+    public void ApplyModeChange(IReadOnlyList<Chord>? chords, Scale key)
+    {
+        if (chords is not null)
+            for (int i = 0; i < Math.Min(chords.Count, Bars.Count); i++) Bars[i].Chord = chords[i];
+        ManualTonic = Tonics.Contains(key.Tonic.Name) ? key.Tonic.Name : Note.Conventional(key.Tonic.PitchClass).Name;
+        ManualMode = key.Type;
+        IsAutoKey = false;
+        _voicingIndex = 0;
+        Refresh();
+    }
 
     [RelayCommand]
     private void Duplicate()
@@ -466,7 +557,7 @@ public partial class MainViewModel : ObservableObject
             {
                 bar.Roman = RomanNumeral.For(bar.Chord, key.Tonic);
                 bar.Function = RomanNumeral.FunctionOf(bar.Chord, key.Tonic);
-                bar.Role = (bar.Chord.Mask & ~key.Mask) == 0 ? "Diatonic" : "Outside the key";
+                bar.Role = (bar.Chord.Mask & ~key.Mask) == 0 ? L.T("Diatonic") : L.T("Outside the key");
             }
             bar.ShowPiano = !IsFretted;
             bar.Voicing = IsFretted ? ShapeFor(bar) : null;
@@ -481,7 +572,7 @@ public partial class MainViewModel : ObservableObject
 
         int beats = (int)Bars.Sum(b => b.Beats);
         SelectedBarIndex = SelectedIndex;
-        SelectionText = $"{Bars.Count} bars · {beats} beats · bar {SelectedIndex + 1}: {SelectedBar.BeatsText}";
+        SelectionText = L.F("{0} bars · {1} beats · bar {2}: {3}", Bars.Count, beats, SelectedIndex + 1, SelectedBar.BeatsText);
         OnPropertyChanged(nameof(CanDelete));
         UpdateKeyCard();
         UpdateCircle();
@@ -504,36 +595,36 @@ public partial class MainViewModel : ObservableObject
         var extra = key.AccidentalsOutsideSignature;
         if (extra.Count > 0) KeySignatureText += " + " + string.Join(", ", extra.Select(e => e.Name));
         KeyParentText = key.Parent is { } p
-            ? $"Mode {key.Type.ModeNumber} of {(p.Type == ScaleCatalog.Major ? p.Tonic.Name + " major" : p.Name)}"
-            : key.Type == ScaleCatalog.Major ? "The major scale" : key.Type.Family + " family";
+            ? L.F("Mode {0} of {1}", key.Type.ModeNumber, p.Type == ScaleCatalog.Major ? L.F("{0} major", p.Tonic.Name) : p.Name)
+            : key.Type == ScaleCatalog.Major ? L.T("The major scale") : L.F("{0} family", key.Type.Family);
 
         var characteristic = CharacteristicDegrees(key.Type);
         KeyNotes = key.Type.Intervals.Zip(key.Notes)
             .Select(x => new NoteChip(x.Second.Name, x.First.Degree, characteristic.Contains(x.First.Degree))).ToList();
         if (characteristic.Count > 0)
             KeyParentText += characteristic.Count == 1
-                ? $" — the {characteristic[0]} is what makes it {key.Type.Name}"
-                : $" — the {string.Join(", ", characteristic.Take(characteristic.Count - 1))} and {characteristic[^1]} are what make it {key.Type.Name}";
+                ? " — " + L.F("the {0} is what makes it {1}", characteristic[0], key.Type.Name)
+                : " — " + L.F("the {0} and {1} are what make it {2}", string.Join(", ", characteristic.Take(characteristic.Count - 1)), characteristic[^1], key.Type.Name);
 
         if (IsAutoKey && _analysis is not null)
         {
             var region = _analysis.Regions.FirstOrDefault(r => SelectedIndex >= r.StartIndex && SelectedIndex <= r.EndIndex) ?? _analysis.Regions[0];
             KeyConfidence = region.Best.Confidence;
             KeyConfidenceText = $"{region.Best.Confidence * 100:0} %";
-            KeyWhy = "Why: " + string.Join(" · ", region.Best.Reasons.Take(3));
+            KeyWhy = L.T("Why:") + " " + string.Join(" · ", region.Best.Reasons.Take(3));
             var alts = region.Candidates.Skip(1).Take(2).Where(c => c.Confidence >= 0.005).ToList();
-            KeyAlso = alts.Count == 0 ? (region.IsAmbiguous ? "Ambiguous" : "No close alternative")
-                : (region.IsAmbiguous ? "Ambiguous — also: " : "Also possible: ") + string.Join(" · ", alts.Select(a => $"{a.Scale.Name} {a.Confidence * 100:0} %"));
+            KeyAlso = alts.Count == 0 ? (region.IsAmbiguous ? L.T("Ambiguous") : L.T("No close alternative"))
+                : (region.IsAmbiguous ? L.T("Ambiguous — also:") + " " : L.T("Also possible:") + " ") + string.Join(" · ", alts.Select(a => $"{a.Scale.Name} {a.Confidence * 100:0} %"));
             HasKeyRegions = _analysis.Regions.Count > 1;
             KeyRegionsText = HasKeyRegions
-                ? $"The key changes: {string.Join(" → ", _analysis.Regions.Select(r => $"{r.Best.Scale.Name} (bars {r.StartIndex + 1}–{r.EndIndex + 1})"))}"
+                ? L.T("The key changes:") + " " + string.Join(" → ", _analysis.Regions.Select(r => $"{r.Best.Scale.Name} ({L.F("bars {0}–{1}", r.StartIndex + 1, r.EndIndex + 1)})"))
                 : "";
         }
         else
         {
             KeyConfidence = 1;
             KeyConfidenceText = "";
-            KeyWhy = "Roman numerals and suggestions use this key.";
+            KeyWhy = L.T("Roman numerals and suggestions use this key.");
             KeyAlso = "";
             HasKeyRegions = false;
             KeyRegionsText = "";
@@ -559,9 +650,9 @@ public partial class MainViewModel : ObservableObject
         var key = KeyForIndex(SelectedIndex);
 
         ChordSymbol = chord.Symbol;
-        ChordName = $"{chord.Quality.Name} · formula {chord.Quality.Formula}";
+        ChordName = $"{chord.Quality.Name} · " + L.F("formula {0}", chord.Quality.Formula);
         ChordRoman = bar.Roman;
-        FunctionText = Palette.FunctionName(bar.Function);
+        FunctionText = L.T(Palette.FunctionName(bar.Function));
         FunctionBrush = bar.FunctionBrush;
         RoleText = bar.Role;
         InversionText = chord.Inversion;
@@ -569,7 +660,7 @@ public partial class MainViewModel : ObservableObject
         // fretted shapes
         if (IsFretted)
         {
-            Voicings = FrettedVoicer.Voicings(chord, _tuning);
+            Voicings = FrettedVoicer.Voicings(chord, Fretboard);
             if (_voicingIndex >= Voicings.Count) _voicingIndex = 0;
         }
         else Voicings = Array.Empty<FrettedVoicing>();
@@ -594,10 +685,11 @@ public partial class MainViewModel : ObservableObject
         var marks = new List<NeckMark>();
         if (IsFretted)
         {
-            for (int s = 0; s < _tuning.StringCount; s++)
+            var board = Fretboard;
+            for (int s = 0; s < board.StringCount; s++)
                 for (int f = 0; f <= 12; f++)
                 {
-                    int pc = (_tuning.Strings[s].Midi + f) % 12;
+                    int pc = (board.Strings[s].Midi + f) % 12;
                     if (chord.ToneFor(pc) is { } tone) marks.Add(new NeckMark(s, f, tone.Label, NeckMarkKind.ChordTone));
                     else if (tension.TryGetValue(pc, out var t))
                         marks.Add(new NeckMark(s, f, t.Label, characteristicPcs.Contains(pc) ? NeckMarkKind.Characteristic : NeckMarkKind.ScaleTone));
@@ -605,10 +697,10 @@ public partial class MainViewModel : ObservableObject
         }
         NeckMarks = marks;
         NeckTitle = $"{key.Name.ToUpperInvariant()} ON THE NECK";
-        NeckLegendChord = $"chord tones of {chord.Symbol}";
+        NeckLegendChord = L.F("chord tones of {0}", chord.Symbol);
         var ch = CharacteristicDegrees(key.Type);
         HasCharacteristic = ch.Count > 0 && characteristicPcs.Any(pc => chord.ToneFor(pc) is null);
-        NeckLegendCharacteristic = ch.Count > 0 ? $"the {key.Type.Name} note ({string.Join(", ", ch)} of the key)" : "";
+        NeckLegendCharacteristic = ch.Count > 0 ? L.F("the {0} note ({1} of the key)", key.Type.Name, string.Join(", ", ch)) : "";
 
         // add a note
         _labAll = ChordLab.Neighbours(chord)
@@ -625,9 +717,9 @@ public partial class MainViewModel : ObservableObject
             var tens = ChordScaleAdvisor.Tensions(chord, s);
             var good = string.Join(" · ", tens.Where(t => !t.IsAvoid).Select(t => t.Label));
             var bad = tens.Where(t => t.IsAvoid).ToList();
-            string avoid = bad.Count == 0 ? "" : string.Join("; ", bad.Select(b => $"{b.Label} is an avoid note ({b.Why})"));
-            string tensionsText = good.Length == 0 ? "No extra tensions" : $"Tensions {good}";
-            if (bad.Count == 0 && tens.Count > 0) tensionsText += " — no avoid notes";
+            string avoid = bad.Count == 0 ? "" : string.Join("; ", bad.Select(b => L.F("{0} is an avoid note ({1})", b.Label, b.Why)));
+            string tensionsText = good.Length == 0 ? L.T("No extra tensions") : L.F("Tensions {0}", good);
+            if (bad.Count == 0 && tens.Count > 0) tensionsText += " — " + L.T("no avoid notes");
             return new ScaleItem(s.Name, (s.Mask & ~key.Mask) == 0, tensionsText, avoid) { Scale = s };
         }).ToList();
 
@@ -662,14 +754,14 @@ public partial class MainViewModel : ObservableObject
         var v = Voicings[_voicingIndex];
         CurrentVoicing = v;
         VoicingPosition = $"{_voicingIndex + 1} / {Voicings.Count}";
-        VoicingDescription = $"{v.Description} · difficulty {v.Difficulty}/5";
+        VoicingDescription = (Capo > 0 ? CapoText + " · " : "") + $"{v.Description} · " + L.F("difficulty {0}/5", v.Difficulty);
         AllShapes = Voicings.Select((x, i) => new AltItem(i, x) { IsSelected = i == _voicingIndex }).ToList();
-        AllShapesText = $"All {Voicings.Count}";
+        AllShapesText = L.F("All {0}", Voicings.Count);
 
         var chordTones = chord;
         ToneRows = v.SoundingPitches.GroupBy(p => p.Midi).Select(g => g.First())
             .Select(p => ToneRowFor(chordTones, p)).ToList();
-        ToneSourceText = $"Notes in this shape · 12-TET, A4 = 440.00 Hz";
+        ToneSourceText = L.T("Notes in this shape") + " · 12-TET, A4 = 440.00 Hz";
     }
 
     private void ShowPianoVoicing()
@@ -689,7 +781,7 @@ public partial class MainViewModel : ObservableObject
         PianoRows = all.Select(p =>
         {
             var row = ToneRowFor(chord, p);
-            string hand = pv.LeftHand.Count == 0 || pv.RightHand.Count == 0 ? "" : lh.Contains(p.Midi) ? "left hand" : "right hand";
+            string hand = pv.LeftHand.Count == 0 || pv.RightHand.Count == 0 ? "" : lh.Contains(p.Midi) ? L.T("left hand") : L.T("right hand");
             return row with { Detail = hand };
         }).ToList();
         PianoDescription = pv.Description;
@@ -701,29 +793,40 @@ public partial class MainViewModel : ObservableObject
         var chord = SelectedBar?.Chord;
         if (chord is null || SelectedPianoVoicing is null) return;
         ToneRows = SelectedPianoVoicing.Voicing.All.Select(p => ToneRowFor(chord, p)).ToList();
-        ToneSourceText = $"Notes in this piano voicing · 12-TET, A4 = 440.00 Hz";
+        ToneSourceText = L.T("Notes in this piano voicing") + " · 12-TET, A4 = 440.00 Hz";
     }
 
     private static ToneRow ToneRowFor(Chord chord, Pitch p)
     {
         var tone = chord.ToneFor(p.Note.PitchClass);
         string degree = tone?.Label ?? p.Note.Name;
-        string detail = tone is { } t ? IntervalName(t.Interval) : "bass note";
+        string detail = tone is { } t ? IntervalName(t.Interval) : L.T("bass note");
         return new ToneRow(degree, p.Name, detail, $"{p.Frequency():0.00} Hz");
     }
 
-    private static string IntervalName(Interval i) => i.Semitones == 0 ? "root" : i.LongName;
+    private static string IntervalName(Interval i) => i.Semitones == 0 ? L.T("root") : i.LongName;
 
     // ───────────────────────── persistence ─────────────────────────
 
-    private void Save() => _store.Save(new SessionData
+    private void Save()
     {
+        UpdateProgressionTitle();
+        if (_loading) return;
+        _store.Save(SessionNow());
+    }
+
+    private SessionData SessionNow() => new()
+    {
+        CurrentName = CurrentName,
         Bars = Bars.Select(b => new BarData { Symbol = b.Chord.AsciiSymbol, Beats = b.Beats, Shape = b.ShapeIndex, PianoVoicing = b.PianoVoicingName }).ToList(),
         Instrument = Instrument.ToString(),
         Tuning = _tuning.Name,
+        Capo = Capo,
+        CustomTunings = CustomTunings.Select(t => new CustomTuningData { Name = t.Name, Kind = t.Instrument.ToString(), Strings = t.PitchList, Frets = t.Frets }).ToList(),
         AutoKey = IsAutoKey,
         Tonic = ManualTonic,
         Mode = ManualMode?.Name ?? "Ionian",
         Sound = SaveSoundSettings(),
-    });
+        Learn = SaveLearnSettings(),
+    };
 }

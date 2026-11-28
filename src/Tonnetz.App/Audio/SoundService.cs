@@ -98,6 +98,7 @@ public sealed class SoundService : IDisposable
 
         var engine = new SoundEngine(font, output?.SampleRate ?? 48000) { Gain = _gain };
         foreach (var (ch, program) in _programs) engine.SetProgram(ch, program);
+        engine.SetProgram(Channels.Live, _programs[Channels.Piano]);
         engine.BarStarted += bar => Dispatcher.UIThread.Post(() => BarStarted?.Invoke(bar));
         engine.SequenceEnded += () => Dispatcher.UIThread.Post(() => SequenceEnded?.Invoke());
 
@@ -140,6 +141,7 @@ public sealed class SoundService : IDisposable
     {
         _programs[channel] = program;
         _engine?.SetProgram(channel, program);
+        if (channel == Channels.Piano) _engine?.SetProgram(Channels.Live, program);   // the MIDI keyboard sounds like the piano
     }
 
     public int ProgramOf(int channel) => _programs.TryGetValue(channel, out var p) ? p : 0;

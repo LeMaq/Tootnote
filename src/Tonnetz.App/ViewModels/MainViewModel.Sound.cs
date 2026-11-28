@@ -6,6 +6,8 @@ using Tonnetz.App.Theme;
 using Tonnetz.App.Services;
 using Tonnetz.Theory;
 
+using Tonnetz.App.Localization;
+
 namespace Tonnetz.App.ViewModels;
 
 /// <summary>Sound: playback of the progression, auditioning chords / notes / scales, sound settings, MIDI export.</summary>
@@ -113,7 +115,7 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(FollowBarIndex))]
     public partial int PlayingBarIndex { get; set; } = -1;
 
-    public string PlayText => IsPlaying ? "Stop" : "Play";
+    public string PlayText => IsPlaying ? L.T("Stop") : L.T("Play");
     public string PlayIcon => IsPlaying ? "stop" : "play";
 
     /// <summary>The bar the progression strip keeps on screen: the playing one while playing, else the selected one.</summary>
@@ -182,7 +184,7 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(StrumText))]
     public partial double StrumMs { get; set; } = 18;
 
-    public string StrumText => StrumMs < 0.5 ? "together" : $"{StrumMs:0} ms";
+    public string StrumText => StrumMs < 0.5 ? L.T("together") : $"{StrumMs:0} ms";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VolumeText))]
@@ -284,6 +286,8 @@ public partial class MainViewModel
         BassProgram = _sound?.ProgramOf(Channels.Bass) ?? 33,
         PianoProgram = _sound?.ProgramOf(Channels.Piano) ?? 0,
         SoundFont = _customSoundFont,
+        MidiDevice = _midi?.Preferred,
+        MidiMonitor = MidiMonitor,
     };
 
     private void StartSound(SoundSettings s)
@@ -371,8 +375,8 @@ public partial class MainViewModel
 
     private FrettedVoicing? ShapeFor(BarViewModel bar)
     {
-        if (bar.ShapeIndex <= 0) return FrettedVoicer.Best(bar.Chord, _tuning);
-        var all = FrettedVoicer.Voicings(bar.Chord, _tuning);
+        if (bar.ShapeIndex <= 0) return FrettedVoicer.Best(bar.Chord, Fretboard);
+        var all = FrettedVoicer.Voicings(bar.Chord, Fretboard);
         return bar.ShapeIndex < all.Count ? all[bar.ShapeIndex] : all.FirstOrDefault();
     }
 
@@ -409,6 +413,25 @@ public partial class MainViewModel
         _sound.PlayOnce(Arranger.Note(midi, ChannelFor(Instrument)));
     }
 
+    public bool CanHear => _sound is not null;
+
+    /// <summary>Ear questions: play steps of keys (a note, a chord, a scale run) on the piano.</summary>
+    public void PlaySteps(IEnumerable<IReadOnlyList<int>> steps, double beatsEach)
+    {
+        if (_sound is null) return;
+        var bars = steps.Select(k => new PlayBar(k, beatsEach)).ToList();
+        _sound.PlayOnce(Arranger.Progression(bars, Channels.Piano, 90, Rhythm.WholeBar, 0, click: false), cut: true);
+    }
+
+    /// <summary>Hear a list of chords, one bar each (mode change: before / after).</summary>
+    public void HearChords(IEnumerable<Chord> chords)
+    {
+        if (_sound is null) return;
+        var bars = chords.Select(c => new PlayBar(KeysForChord(c), 2)).Where(b => b.Keys.Count > 0).ToList();
+        if (bars.Count > 0)
+            _sound.PlayOnce(Arranger.Progression(bars, ChannelFor(Instrument), Math.Clamp(Bpm, 60, 140), Rhythm.WholeBar, StrumFor(Instrument), click: false), cut: true);
+    }
+
     /// <summary>Hear any chord on the current instrument (the chord picker), if "play chords when I select them" is on.</summary>
     public void HearChord(Chord chord, bool always = false)
     {
@@ -421,7 +444,7 @@ public partial class MainViewModel
     public IReadOnlyList<int> KeysForChord(Chord chord)
     {
         if (IsFretted)
-            return FrettedVoicer.Best(chord, _tuning)?.Pitches.Where(p => p is not null).Select(p => p!.Value.Midi).ToList() ?? new List<int>();
+            return FrettedVoicer.Best(chord, Fretboard)?.Pitches.Where(p => p is not null).Select(p => p!.Value.Midi).ToList() ?? new List<int>();
         var voicings = PianoVoicer.Voicings(chord);
         var v = voicings.FirstOrDefault(x => x.Name == SelectedPianoVoicing?.Name) ?? voicings[0];
         return v.All.Select(p => p.Midi).ToList();
@@ -482,6 +505,18 @@ public partial class MainViewModel
     }
 
     /// <summary>A single piano note, whatever the instrument (the identify keyboard).</summary>
+    /// <summary>One open string, on the instrument's sound (the tuning editor).</summary>
+    public void PlayOpenString(int midi)
+    {
+        if (_sound is not null && midi is >= 0 and <= 127) _sound.PlayOnce(Arranger.Note(midi, ChannelFor(Instrument)), cut: true);
+    }
+
+    /// <summary>Notes strummed low to high on the instrument's sound (all open strings in the tuning editor).</summary>
+    public void PlayStrum(IReadOnlyList<int> keys)
+    {
+        if (_sound is not null && keys.Count > 0) _sound.PlayOnce(Arranger.Chord(keys, ChannelFor(Instrument), Math.Max(40, StrumFor(Instrument))), cut: true);
+    }
+
     public void PlayPianoNote(int midi)
     {
         if (_sound is not null && midi is >= 0 and <= 127) _sound.PlayOnce(Arranger.Note(midi, Channels.Piano));

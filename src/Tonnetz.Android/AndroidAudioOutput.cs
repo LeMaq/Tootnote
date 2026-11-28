@@ -51,7 +51,7 @@ public sealed class AndroidAudioOutput : IAudioOutput
     {
         _running = true;
         _track.Play();
-        _thread = new Thread(() => Pump(source)) { IsBackground = true, Name = "Tonnetz audio", Priority = ThreadPriority.Highest };
+        _thread = new Thread(() => Pump(source)) { IsBackground = true, Name = "Tootnote audio", Priority = ThreadPriority.Highest };
         _thread.Start();
     }
 

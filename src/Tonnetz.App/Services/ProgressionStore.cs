@@ -8,10 +8,40 @@ public sealed class SessionData
     public List<BarData> Bars { get; set; } = new();
     public string Instrument { get; set; } = "Guitar";
     public string Tuning { get; set; } = "Standard";
+    /// <summary>Capo fret (0 = none).</summary>
+    public int Capo { get; set; }
+    /// <summary>Tunings made in the tuning editor.</summary>
+    public List<CustomTuningData> CustomTunings { get; set; } = new();
     public bool AutoKey { get; set; } = true;
     public string Tonic { get; set; } = "F";
     public string Mode { get; set; } = "Lydian";
     public SoundSettings Sound { get; set; } = new();
+    public LearnSettings Learn { get; set; } = new();
+    /// <summary>Name of the saved progression that is open (null = not saved under a name).</summary>
+    public string? CurrentName { get; set; }
+}
+
+public sealed class CustomTuningData
+{
+    public string Name { get; set; } = "";
+    public string Kind { get; set; } = "Guitar";
+    /// <summary>Open strings, lowest first: "D2 A2 D3 G3 B3 E4".</summary>
+    public string Strings { get; set; } = "";
+    public int Frets { get; set; } = 22;
+}
+
+/// <summary>Language, level, what is shown, and what the test found out (kept on this device only).</summary>
+public sealed class LearnSettings
+{
+    public string? Language { get; set; }
+    public string Level { get; set; } = "Player";
+    public bool FirstRunDone { get; set; }
+    public bool Lens { get; set; }
+    public bool KeyPanel { get; set; } = true;
+    public bool TheoryPanel { get; set; } = true;
+    public bool Roman { get; set; } = true;
+    public string Labels { get; set; } = "Degrees";
+    public Dictionary<string, int[]> Mastery { get; set; } = new();
 }
 
 public sealed class SoundSettings
@@ -30,6 +60,10 @@ public sealed class SoundSettings
     public int PianoProgram { get; set; }
     /// <summary>File name of the user's own SoundFont in the app-data "sounds" folder (null = built-in).</summary>
     public string? SoundFont { get; set; }
+    /// <summary>The MIDI keyboard to reconnect to (null = the first one found).</summary>
+    public string? MidiDevice { get; set; }
+    /// <summary>Play the MIDI keyboard through the app's synth.</summary>
+    public bool MidiMonitor { get; set; } = true;
 }
 
 public sealed class BarData
@@ -50,9 +84,17 @@ public sealed class ProgressionStore
     /// <summary>Folder for the user's own SoundFonts (next to the session file), or null when nothing is stored.</summary>
     public string? SoundsFolder => Path is null ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, "sounds");
 
+    /// <summary>Folder of saved progressions (null = kept in memory).</summary>
+    public string? LibraryFolder => Path is null ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, "progressions");
+
     public static ProgressionStore Default()
     {
-        var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Tonnetz");
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var dir = System.IO.Path.Combine(appData, "Tootnote");
+        // the app was called Tonnetz up to 0.6: bring its session, saved progressions and SoundFonts along once
+        var old = System.IO.Path.Combine(appData, "Tonnetz");
+        try { if (!Directory.Exists(dir) && Directory.Exists(old)) Directory.Move(old, dir); }
+        catch (Exception) { /* in use or read-only: start fresh, the old folder stays untouched */ }
         return new ProgressionStore(System.IO.Path.Combine(dir, "session.json"));
     }
 

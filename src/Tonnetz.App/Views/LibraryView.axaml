@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.well.open">
+            <Setter Property="BorderBrush" Value="{x:Static theme:Palette.AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <!-- My progressions: save / open / delete, and as text. Fixed size: the saved list is paged. -->
+    <Border Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="760" MaxHeight="720" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+            <Border x:Name="LibHeader" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="{l:T 'My progressions'}" Classes="head trim" FontSize="21" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding CloseCommand}" AutomationProperties.Name="{l:T 'Close'}"><c:StrokeIcon Kind="close" /></Button>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="LibBody" Grid.Row="1" Margin="20,12" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Text="{l:T 'SAVE THE OPEN PROGRESSION AS'}" Classes="label trim" />
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding Name}" MaxLength="60" AutomationProperties.Name="{l:T 'Name'}" />
+                    <Button Grid.Column="1" Classes="primary" Command="{Binding SaveCommand}" MinWidth="96" HorizontalContentAlignment="Center">
+                        <TextBlock Text="{Binding SaveLabel}" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <TextBlock Text="{l:T 'SAVED'}" Classes="label trim" VerticalAlignment="Center" />
+                    <c:Pager Grid.Column="1" Target="{Binding #SavedList}" />
+                </Grid>
+                <Panel Grid.Row="3">
+                    <TextBlock Text="{l:T 'Nothing saved yet. Name the progression above and save it.'}" Classes="muted wrap" IsVisible="{Binding IsEmpty}" />
+                    <c:PagedItems x:Name="SavedList" ItemsSource="{Binding Items}" Columns="2" MinColumnWidth="280" Spacing="8" VerticalAlignment="Top">
+                        <c:PagedItems.ItemTemplate>
+                            <DataTemplate DataType="vm:LibraryItem">
+                                <Border Classes="well" Classes.open="{Binding IsOpen}" Padding="12,8" MinHeight="64">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="trim" />
+                                            <TextBlock Text="{Binding Preview}" Classes="mono trim" FontSize="12" Foreground="{x:Static theme:Palette.TonicBrush}" />
+                                            <TextBlock Text="{Binding Details}" Classes="faint trim" FontSize="11" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="ghost small" Content="{l:T 'Open'}" Command="{Binding OpenCommand}" VerticalAlignment="Center" />
+                                        <Panel Grid.Column="2" VerticalAlignment="Center">
+                                            <Button Classes="ghost icon small" Command="{Binding DeleteCommand}" IsVisible="{Binding !ConfirmDelete}"
+                                                    ToolTip.Tip="{l:T 'Delete'}" AutomationProperties.Name="{l:T 'Delete'}"><c:StrokeIcon Kind="trash" Width="16" Height="16" /></Button>
+                                            <Button Classes="ghost small" Command="{Binding DeleteCommand}" IsVisible="{Binding ConfirmDelete}"
+                                                    Foreground="{x:Static theme:Palette.TensionBrush}" Content="{l:T 'Delete?'}" />
+                                        </Panel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </c:PagedItems.ItemTemplate>
+                    </c:PagedItems>
+                </Panel>
+
+                <TextBlock Grid.Row="4" Text="{l:T 'AS TEXT'}" Classes="label trim" Margin="0,6,0,0" />
+                <WrapPanel Grid.Row="5" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                    <Button Classes="ghost small" Click="OnCopy" ToolTip.Tip="{l:T 'Copy as a chord chart, to paste in a message or a document'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="copy" Width="15" Height="15" /><TextBlock Text="{l:T 'Copy'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost small" Click="OnPaste" ToolTip.Tip="{l:T 'Replace the progression with chords from the clipboard (e.g. | C | Am | F | G |)'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="paste" Width="15" Height="15" /><TextBlock Text="{l:T 'Paste'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost small" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="share" Width="15" Height="15" /><TextBlock Text="{l:T 'Share…'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost small" Command="{Binding NewCommand}" ToolTip.Tip="{l:T 'Start again with one bar (saved progressions stay saved)'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="plus" Width="15" Height="15" /><TextBlock Text="{l:T 'New progression'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                </WrapPanel>
+                <TextBlock Grid.Row="6" Text="{Binding Status}" Classes="wrap" FontSize="12" Foreground="{x:Static theme:Palette.AccentBrush}" MinHeight="16" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

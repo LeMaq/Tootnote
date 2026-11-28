@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+    <Border Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.AccentBrush}" BorderThickness="1"
+            CornerRadius="18" MaxWidth="760" MaxHeight="700" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid x:Name="WelcomeGrid" Margin="22,16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                <c:TootView x:Name="WelcomeToot" Mood="Cheer" Width="96" Height="115" />
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{l:T 'Hi, I’m Toot!'}" Classes="head wrap" FontSize="26" />
+                    <TextBlock Text="{l:T 'I’ll help you see, hear and understand chords. First, two quick choices.'}" Classes="wrap muted" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{l:T 'Language'}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Main.Languages}" SelectedItem="{Binding Main.Language}" MinWidth="200"
+                          AutomationProperties.Name="{l:T 'Language'}" />
+            </StackPanel>
+            <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
+                <TextBlock Text="{l:T 'HOW MUCH THEORY DO YOU KNOW?'}" Classes="label" />
+                <c:EvenGrid x:Name="LevelGrid" Grid.Row="1" Columns="3" Spacing="10" VerticalAlignment="Top">
+                    <Button Classes="surface" Classes.selected="{Binding Main.IsBeginner}" Command="{Binding PickCommand}" CommandParameter="Beginner"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="70">
+                        <StackPanel Margin="12,8" Spacing="2">
+                            <TextBlock Text="{l:T 'Beginner'}" Classes="head" FontSize="16" />
+                            <TextBlock Text="{l:T 'New to music theory'}" Classes="wrap muted" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="surface" Classes.selected="{Binding Main.IsPlayer}" Command="{Binding PickCommand}" CommandParameter="Player"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="70">
+                        <StackPanel Margin="12,8" Spacing="2">
+                            <TextBlock Text="{l:T 'Player'}" Classes="head" FontSize="16" />
+                            <TextBlock Text="{l:T 'I play and know my chords'}" Classes="wrap muted" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="surface" Classes.selected="{Binding Main.IsNerd}" Command="{Binding PickCommand}" CommandParameter="Nerd"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="70">
+                        <StackPanel Margin="12,8" Spacing="2">
+                            <TextBlock Text="{l:T 'Theory nerd'}" Classes="head" FontSize="16" />
+                            <TextBlock Text="{l:T 'Modes, voice leading: bring it on'}" Classes="wrap muted" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+                </c:EvenGrid>
+            </Grid>
+            <WrapPanel Grid.Row="3" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+                <Button Classes="ghost" Content="{l:T 'Take the test'}" Command="{Binding TestCommand}" ToolTip.Tip="{l:T 'About 12 questions; optional'}" />
+                <Button Classes="ghost" Content="{l:T 'Show me around'}" Command="{Binding TourCommand}" />
+                <Button Classes="primary" Content="{l:T 'Start playing'}" Command="{Binding StartCommand}" />
+            </WrapPanel>
+        </Grid>
+    </Border>
+</UserControl>

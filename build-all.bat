@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Tonnetz - build everything
+title Tootnote - build everything
 cd /d "%~dp0"
 set "EXE=failed"
 set "APK=failed"
@@ -13,8 +13,8 @@ if not errorlevel 1 set "APK=ok"
 
 echo.
 echo  ============================================
-echo   Windows  Tonnetz.exe : %EXE%
-echo   Android  Tonnetz.apk : %APK%
+echo   Windows  Tootnote.exe : %EXE%
+echo   Android  Tootnote.apk : %APK%
 echo  ============================================
 if exist "%~dp0publish" start "" explorer "%~dp0publish"
 echo.
