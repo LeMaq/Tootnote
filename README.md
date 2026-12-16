@@ -60,7 +60,8 @@ dotnet test                              # 547 tests, including a layout check o
 dotnet run --project src/Tonnetz.Desktop # run it
 ```
 
-Built with C# / .NET 10 and Avalonia. Windows: `build-exe.bat`, `build-apk.bat`. Linux / macOS: `build-linux-mac.sh`.
+Built with C# / .NET 10 and Avalonia, with Claude writing most of the code under my direction: I set the
+requirements and the rules, and the tests hold it to them ([how I work with AI](https://lemaq.github.io/#ai)). Windows: `build-exe.bat`, `build-apk.bat`. Linux / macOS: `build-linux-mac.sh`.
 How it all works (the theory engine, sound, layout tests): **[docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)**.
 Want to help? See **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 

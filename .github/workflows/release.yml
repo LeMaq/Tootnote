@@ -1,11 +1,10 @@
-# Builds every platform and publishes a GitHub Release when a version tag is pushed:
-#   git tag v0.7.0 && git push origin v0.7.0
+# Builds every platform and drafts a GitHub Release. Started by hand (Actions › release › Run workflow, choosing the
+# version tag as the ref), so a tag pushed by publish-release.bat doesn't start a run that can't run.
 # Needs two repository secrets (Settings › Secrets › Actions), so the APK is signed with YOUR key and installs over
 # earlier versions:  ANDROID_KEYSTORE_BASE64  (base64 of signing/tonnetz.keystore)  and  ANDROID_KEYSTORE_PASSWORD.
 name: release
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
