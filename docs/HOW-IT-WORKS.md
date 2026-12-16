@@ -25,7 +25,7 @@ The old app wasn't wrong about theory. tonal.js spelled its chords correctly. It
 | Guitar shapes typed in by hand, only for those 14 | Shapes **searched on the fretboard** for any chord on any tuning |
 | 7 diatonic modes | 51 scale types: all modes of major, melodic minor, harmonic minor, harmonic major, double harmonic; symmetric, pentatonic, blues, bebop |
 | Standard tuning only | 15 presets + any custom tuning (incl. re-entrant ukulele) |
-| No tests on content | 547 tests, including exhaustive ones (below) |
+| No tests on content | 548 tests, including exhaustive ones (below) |
 
 ## Status: 0.7.0 — drums under the chords, songs with words and sections, a play-along lyric sheet, ChordPro in and out
 
@@ -42,7 +42,7 @@ src/Tonnetz.Desktop/       Windows, Linux and macOS host (Tootnote.exe / Tootnot
 src/Tonnetz.Android/       Android host (Tootnote.apk) — not in Tonnetz.slnx, so the solution builds without the Android workload
 src/Tonnetz.Cli/           command-line tool
 tests/Tonnetz.Theory.Tests 329 engine tests (incl. chord lab, approach chords, mode change)
-tests/Tonnetz.App.Tests    216 tests: the layout audit (every dialog, level, lens, tour step and language), behaviour, sound
+tests/Tonnetz.App.Tests    217 tests: the layout audit (every dialog, level, lens, tour step and language), behaviour, sound
 ```
 
 ### Build it: double-click
@@ -161,7 +161,7 @@ Shneiderman, Material's size classes) and the exact rules are in **[docs/UX.md](
 | Sounds | GeneralUser GS 2.0.3 bundled (261 GM/GS presets); **Load .sf2…** uses your own SoundFont (copied to the app's folder) |
 | Windows | WASAPI shared mode at the device's mix rate (no resampling), MMCSS "Pro Audio", IAudioClient3 low-latency when available, else 20 ms |
 | Android | `AudioTrack` float stereo at the device's native rate, low-latency mode (Android 8+), urgent-audio thread; output closes when the app is in the background |
-| Timing | sample-accurate: the engine splits each buffer at event times, so a note at beat *b* starts at sample round(*b* · 60 / BPM · rate) |
+| Timing | the engine splits each buffer at event times, so an event at beat *b* fires at sample round(*b* · 60 / BPM · rate); the synth starts the voice at its next 64-sample block, so a note sounds at most 1.3 ms late at 48 kHz (measured) |
 | Linux / macOS | SDL2 (PipeWire / PulseAudio / ALSA, CoreAudio), float stereo at 48 kHz, 2048 frames (43 ms) queued |
 | Level | GeneralUser GS through MeltySynth peaks at −17.9 dBFS for a piano triad at full volume, ~20 dB under normal music (too quiet on phones). The output adds **+18 dB** and a **peak limiter** (ceiling −1 dBFS, instant attack, 120 ms release, stereo-linked): a triad at the default 80 % now peaks between −6 and −1 dBFS, and 20 notes struck at once never pass −1 dBFS |
 | Tuning | 12-TET; another reference pitch would be applied with 14-bit pitch bend (0.0244 cent steps) |
@@ -174,8 +174,8 @@ sounds, the SoundFont and **Export the progression as MIDI** (format 1, 480 tick
 Tapping a bar, a shape, a piano voicing, a key on the keyboard, a dot on the fretboard or a key in Identify plays it;
 ▶ on a scale plays it up and down over the chord. The shape or voicing chosen for a bar is remembered with that bar.
 
-The tests measure the output: the pitch of rendered notes is within ±0.5 % of 12-TET (autocorrelation), notes start on
-their exact sample, bars are reported at exactly 0 / 96 000 / 144 000 samples at 120 BPM and 48 kHz, loops restart
+The tests measure the output: the pitch of rendered notes is within ±0.5 % of 12-TET (autocorrelation), notes sound
+within one 64-sample synth block of their sample, bars are reported at exactly 0 / 96 000 / 144 000 samples at 120 BPM and 48 kHz, loops restart
 seamlessly, Stop leaves silence, and the MIDI file has the right header, tempo (666 667 µs at 90 BPM) and notes.
 Every rhythm keeps its notes inside the bar and never re-strikes a key that is still sounding.
 

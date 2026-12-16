@@ -56,7 +56,7 @@ report of what's broken all help a lot. Donations are coming soon.
 ## For developers
 
 ```bash
-dotnet test                              # 547 tests, including a layout check of every screen in every language
+dotnet test                              # 548 tests, including a layout check of every screen in every language
 dotnet run --project src/Tonnetz.Desktop # run it
 ```
 

@@ -90,6 +90,22 @@ public class AudioTests
     }
 
     [Fact]
+    public void A_note_off_the_synth_grid_sounds_within_one_synth_block()
+    {
+        // The engine fires each event on its exact sample, but MeltySynth starts a voice at its next 64-sample
+        // block: off the grid, a note sounds up to 63 samples (1.3 ms at 48 kHz) late, never early.
+        foreach (int target in new[] { 24010, 24033, 24063 })
+        {
+            var engine = NewEngine();
+            var plan = new PlaybackPlan(new[] { new PlannedNote(target / (double)Rate, 0.5, Channels.Piano, 69, 110) }, Array.Empty<PlannedMarker>(), 1, 60);
+            engine.PlayOnce(plan);
+            var (left, _) = engine.RenderOffline(1.0);
+            int first = Array.FindIndex(left, v => Math.Abs(v) > 1e-6f);
+            Assert.InRange(first, target, target + SoundEngine.BlockSize + 1);
+        }
+    }
+
+    [Fact]
     public void Bars_are_reported_on_their_exact_samples()
     {
         var engine = NewEngine();
