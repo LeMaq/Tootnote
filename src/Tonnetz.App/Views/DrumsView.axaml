@@ -1,0 +1,84 @@
+<UserControl xmlns:l="using:Tonnetz.App.Localization"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:a="using:Tonnetz.App.Audio"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.DrumsView"
+             x:Name="Root"
+             x:DataType="vm:MainViewModel"
+             Width="340">
+    <!-- Drums under the chords: the style is one tap (and you hear it), everything else is a tweak. -->
+    <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <CheckBox x:Name="DrumsSwitch" Content="{l:T 'Drums under the chords'}" IsChecked="{Binding DrumsOn}" FontWeight="SemiBold" />
+            <Button Grid.Column="1" Classes="ghost small" Command="{Binding HearDrumsCommand}" IsEnabled="{Binding !IsPlaying}"
+                    ToolTip.Tip="{l:T 'Hear two bars of the drums alone'}" AutomationProperties.Name="{l:T 'Hear the drums'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Kind="play" Width="14" Height="14" />
+                    <TextBlock Text="{l:T 'Hear'}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding DrumStyleItems}" AutomationProperties.Name="{l:T 'Style'}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:EvenGrid Columns="4" Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DrumStyleItem">
+                        <Button Classes="surface" Classes.selected="{Binding IsSelected}" MinHeight="32" HorizontalAlignment="Stretch"
+                                Command="{Binding #Root.((vm:MainViewModel)DataContext).PickDrumStyleCommand}" CommandParameter="{Binding Option}"
+                                AutomationProperties.Name="{Binding Name}">
+                            <TextBlock Text="{Binding Name}" Classes="trim" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        <Border Classes="well" Padding="10,8">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding PatternTitle}" Classes="label trim" />
+                    <TextBlock Grid.Column="1" Text="{l:T '1 bar'}" Classes="mono faint" FontSize="11" />
+                </Grid>
+                <c:DrumPattern Rows="{Binding DrumGrid}" />
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="0">
+            <TextBlock Text="{l:T 'Kit'}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding DrumKits}" SelectedItem="{Binding SelectedDrumKit}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="{l:T 'Drum kit'}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="a:DrumKitOption"><TextBlock Text="{Binding Name}" Classes="trim" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Grid.Row="1" Text="{l:T 'Intensity'}" VerticalAlignment="Center" />
+            <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="2" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding DrumIntensity}"
+                    AutomationProperties.Name="{l:T 'Intensity'}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding IntensityText}" Classes="faint trim" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
+
+            <TextBlock Grid.Row="2" Text="{l:T 'Swing'}" VerticalAlignment="Center"
+                       ToolTip.Tip="{l:T 'Where the off-beat eighth falls: 50 % is straight, 67 % is a triplet shuffle'}" />
+            <Slider Grid.Row="2" Grid.Column="1" Minimum="50" Maximum="75" Value="{Binding Swing}" AutomationProperties.Name="{l:T 'Swing'}" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding SwingText}" Classes="mono faint" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
+
+            <TextBlock Grid.Row="3" Text="{l:T 'Volume'}" VerticalAlignment="Center" />
+            <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding DrumVolume}" AutomationProperties.Name="{l:T 'Drum volume'}" />
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding DrumVolumeText}" Classes="mono faint" MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <StackPanel Spacing="0">
+            <CheckBox Content="{l:T 'Count in one bar before playing'}" IsChecked="{Binding CountIn}" />
+            <CheckBox Content="{l:T 'Fill at the end of the progression'}" IsChecked="{Binding FillAtEnd}" />
+            <CheckBox Content="{l:T 'Fill before each new section'}" IsChecked="{Binding FillBeforeSections}" />
+            <CheckBox Content="{l:T 'Fill every 4 bars'}" IsChecked="{Binding FillEvery4}" />
+            <CheckBox Content="{l:T 'Crash on bar 1 and after fills'}" IsChecked="{Binding DrumCrash}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

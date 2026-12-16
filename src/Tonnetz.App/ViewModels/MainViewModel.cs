@@ -43,15 +43,14 @@ public partial class MainViewModel : ObservableObject
         ManualTonic = Tonics.Contains(data.Tonic) ? data.Tonic : "C";
         ManualMode = ScaleCatalog.Find(data.Mode) ?? ScaleCatalog.Major;
         foreach (var b in data.Bars)
-            if (Chord.TryParse(b.Symbol, out var c) && c is not null)
-                Bars.Add(new BarViewModel(c, b.Beats) { ShapeIndex = Math.Max(0, b.Shape), PianoVoicingName = b.PianoVoicing });
+            if (BarViewModel.FromData(b) is { } bar) Bars.Add(bar);
         if (Bars.Count == 0) Bars.Add(new BarViewModel(Chord.Parse("Cmaj7"), 4));
         LoadSoundSettings(data.Sound);
         LoadLearnSettings(data.Learn, store.Path is not null);
         CurrentName = data.CurrentName;
         if (CurrentName is not null && Library.Get(CurrentName) is { } saved)
-            _savedSnapshot = string.Join(" ", saved.Bars.Select(b => $"{(Chord.TryParse(b.Symbol, out var c) && c is not null ? c.AsciiSymbol : b.Symbol)}:{b.Beats}"))
-                             + $"|{saved.AutoKey}|{saved.Tonic}|{saved.Mode}";
+            _savedSnapshot = SnapshotOf(saved.Bars.Select(BarViewModel.FromData).OfType<BarViewModel>().Select(b => b.ToData()),
+                saved.AutoKey, saved.Tonic, saved.Mode);
         else CurrentName = null;
         _loading = false;
         SelectBar(Bars[0], audition: false);
@@ -533,6 +532,12 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsOverlayOpen => Overlay is not null;
 
+    /// <summary>The words editor edits the bars in place: however it is closed, what was written is kept.</summary>
+    partial void OnOverlayChanged(ObservableObject? oldValue, ObservableObject? newValue)
+    {
+        if (oldValue is SongEditorViewModel && newValue is not SongEditorViewModel) SongChanged();
+    }
+
     // ───────────────────────── recompute ─────────────────────────
 
     /// <summary>Re-analyses the progression and rebuilds every derived view of the selected chord.</summary>
@@ -818,7 +823,7 @@ public partial class MainViewModel : ObservableObject
     private SessionData SessionNow() => new()
     {
         CurrentName = CurrentName,
-        Bars = Bars.Select(b => new BarData { Symbol = b.Chord.AsciiSymbol, Beats = b.Beats, Shape = b.ShapeIndex, PianoVoicing = b.PianoVoicingName }).ToList(),
+        Bars = Bars.Select(b => b.ToData()).ToList(),
         Instrument = Instrument.ToString(),
         Tuning = _tuning.Name,
         Capo = Capo,

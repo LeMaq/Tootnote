@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -212,5 +213,54 @@ public class LearnLayoutTests
             Assert.True(view.Bounds.Height <= 520);
         }
         Loc.Instance.SetLanguage("en");
+    }
+
+    /// <summary>The drums panel fits a phone (≤ 700 px tall, no scrolling) in every language, with the busiest pattern.</summary>
+    [AvaloniaFact]
+    public void Drums_panel_fits_in_every_language()
+    {
+        try
+        {
+            foreach (var lang in Loc.Languages)
+            {
+                var vm = new MainViewModel(new ProgressionStore(null)) { DrumsOn = true, DrumIntensity = 2 };
+                Loc.Instance.SetLanguage(lang.Code);                 // after the view model, which applies the saved language
+                vm.SelectedDrumStyle = Tonnetz.App.Audio.DrumStyleOption.Of(Tonnetz.App.Audio.DrumStyle.Funk);
+                var view = new DrumsView { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+                var window = new Window { DataContext = vm, Width = 364, Height = 760, Content = new Border { Padding = new Thickness(12), Child = view } };
+                window.Show();
+                Settle(window);
+                Clean(window, $"drums_panel_{lang.Code}");
+                Assert.True(view.Bounds.Height <= 700, $"{lang.Code}: the drums panel is {view.Bounds.Height:0} px tall");
+                window.Close();
+            }
+        }
+        finally { Loc.Instance.SetLanguage("en"); }
+    }
+
+    /// <summary>The words editor and the play-along sheet header in every language, on a phone and a laptop.</summary>
+    [AvaloniaFact]
+    public void Song_editor_and_sheet_fit_in_every_language()
+    {
+        try
+        {
+            foreach (var (w, h) in new[] { (390, 844), (1366, 768) })
+                foreach (var lang in Loc.Languages)
+                {
+                    var (window, vm) = Open(w, h, v => { Loc.Instance.SetLanguage(lang.Code); v.ImportChart(SongTests.Song, out _); });
+                    vm.OpenSongEditorCommand.Execute(null);
+                    Settle(window);
+                    Clean(window, $"song_editor_{lang.Code}_{w}x{h}");
+                    vm.CloseOverlayCommand.Execute(null);
+                    vm.BuildPlayCards();
+                    vm.StageSheet = true;
+                    vm.IsPlaying = true;
+                    vm.StageOpen = true;
+                    Settle(window);
+                    Clean(window, $"stage_sheet_{lang.Code}_{w}x{h}");
+                    window.Close();
+                }
+        }
+        finally { Loc.Instance.SetLanguage("en"); }
     }
 }

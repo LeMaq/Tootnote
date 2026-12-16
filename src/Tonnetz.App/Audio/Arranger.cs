@@ -1,9 +1,9 @@
 namespace Tonnetz.App.Audio;
 
-/// <summary>MIDI channels used by the app. Channel 10 (index 9) is the General MIDI drum channel.</summary>
+/// <summary>MIDI channels used by the app. Channel 10 (index 9) is the General MIDI drum channel: the drums and the click.</summary>
 public static class Channels
 {
-    public const int Piano = 0, Guitar = 1, Bass = 2, Live = 3, Click = 9;
+    public const int Piano = 0, Guitar = 1, Bass = 2, Live = 3, Drums = 9, Click = 9;
 }
 
 /// <summary>One note: when (in beats from the start), for how long (beats), where (MIDI channel), what (MIDI key) and how hard.</summary>
@@ -91,9 +91,11 @@ public static class Arranger
     /// <summary>
     /// A progression. Each bar's chord is hit once (<see cref="Rhythm.WholeBar"/>) or on every beat
     /// (<see cref="Rhythm.EveryBeat"/>, beat 1 accented), strummed when <paramref name="strumMs"/> &gt; 0.
-    /// With <paramref name="click"/> a wood-block metronome plays every beat (high on beat 1).
+    /// With <paramref name="click"/> a wood-block metronome plays every beat (high on beat 1); with <paramref name="drums"/>
+    /// a drum pattern plays under the chords (<see cref="Drums.Bars"/>).
     /// </summary>
-    public static PlaybackPlan Progression(IReadOnlyList<PlayBar> bars, int channel, double bpm, Rhythm rhythm, double strumMs, bool click)
+    public static PlaybackPlan Progression(IReadOnlyList<PlayBar> bars, int channel, double bpm, Rhythm rhythm, double strumMs, bool click,
+        DrumSettings? drums = null, IReadOnlyCollection<int>? sectionStarts = null)
     {
         var notes = new List<PlannedNote>();
         var markers = new List<PlannedMarker>(bars.Count);
@@ -110,6 +112,7 @@ public static class Arranger
                     notes.Add(new PlannedNote(at + beat, 0.1, Channels.Click, beat == 0 ? 76 : 77, beat == 0 ? 110 : 80));
             at += bar.Beats;
         }
+        if (drums is not null) notes.AddRange(Drums.Bars(bars.Select(b => b.Beats).ToList(), drums, sectionStarts));
         notes.Sort((x, y) => x.Beat.CompareTo(y.Beat));
         return new PlaybackPlan(notes, markers, at, bpm);
     }

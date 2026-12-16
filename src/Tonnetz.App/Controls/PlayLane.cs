@@ -124,9 +124,17 @@ public sealed class PlayLane : Panel
     }
 }
 
-/// <summary>The whole progression as a strip of bars with a moving play head and the beats of the current bar.</summary>
+/// <summary>
+/// The whole progression as a strip of bars with a moving play head and the beats of the current bar; with drums,
+/// a lane under it with every hit (cymbals, snare, kick): hits already played are lit, a hit just played flashes.
+/// </summary>
 public sealed class PlayTimeline : Control
 {
+    public static readonly StyledProperty<IReadOnlyList<Audio.DrumHit>?> DrumsProperty =
+        AvaloniaProperty.Register<PlayTimeline, IReadOnlyList<Audio.DrumHit>?>(nameof(Drums));
+
+    public IReadOnlyList<Audio.DrumHit>? Drums { get => GetValue(DrumsProperty); set => SetValue(DrumsProperty, value); }
+
     public static readonly StyledProperty<IReadOnlyList<PlayCard>?> CardsProperty =
         AvaloniaProperty.Register<PlayTimeline, IReadOnlyList<PlayCard>?>(nameof(Cards));
     public static readonly StyledProperty<double> LengthProperty =
@@ -140,18 +148,21 @@ public sealed class PlayTimeline : Control
 
     static PlayTimeline()
     {
-        AffectsRender<PlayTimeline>(CardsProperty, LengthProperty, BeatProperty);
+        AffectsRender<PlayTimeline>(CardsProperty, LengthProperty, BeatProperty, DrumsProperty);
+        AffectsMeasure<PlayTimeline>(DrumsProperty);
     }
 
+    private const double BandHeight = 28, DrumLaneHeight = 30;
+
     protected override Size MeasureOverride(Size available) =>
-        new(double.IsInfinity(available.Width) ? 400 : available.Width, 40);
+        new(double.IsInfinity(available.Width) ? 400 : available.Width, 40 + (Drums is { Count: > 0 } ? DrumLaneHeight : 0));
 
     public override void Render(DrawingContext ctx)
     {
         var cards = Cards;
         double length = Length;
         if (cards is null || cards.Count == 0 || length <= 0 || Bounds.Width <= 0) return;
-        double w = Bounds.Width, h = Bounds.Height, bandH = h - 12;
+        double w = Bounds.Width, bandH = BandHeight;
         var line = new Pen(Palette.LineBrush, 1);
         double beat = Beat % length;
         foreach (var c in cards)
@@ -176,7 +187,29 @@ public sealed class PlayTimeline : Control
                     new Rect(x, bandH + 5, Math.Max(2, w / length - 8), 4), 2, 2);
             }
         }
+        if (Drums is { Count: > 0 } drums) DrawDrums(ctx, drums, length, beat, w, bandH + 14);
         double px = beat / length * w;
-        ctx.DrawRectangle(Palette.TextBrush, null, new Rect(px - 1, 0, 2, bandH), 1, 1);
+        ctx.DrawRectangle(Palette.TextBrush, null, new Rect(px - 1, 0, 2, Bounds.Height), 1, 1);
+    }
+
+    private static readonly IBrush[] RowBrushes =
+        { Palette.FaintBrush, Palette.TextBrush, Palette.AccentBrush };
+    private static readonly double[] RowRadius = { 1.7, 2.3, 2.9 };
+
+    private static void DrawDrums(DrawingContext ctx, IReadOnlyList<Audio.DrumHit> drums, double length, double beat, double w, double top)
+    {
+        foreach (var hit in drums)
+        {
+            if (hit.Beat >= length) continue;
+            int row = (int)hit.Row;
+            double x = hit.Beat / length * w, y = top + row * 8 + 3;
+            double since = beat - hit.Beat;
+            bool played = since >= 0;
+            double r = RowRadius[row] * (0.75 + 0.35 * hit.Strength);
+            if (played && since < 0.2) r *= 1.0 + 0.9 * (1 - since / 0.2);        // a hit just played flashes
+            IBrush brush = hit.Accent ? Palette.TensionBrush : RowBrushes[row];
+            using (ctx.PushOpacity(played ? 1.0 : 0.35))
+                ctx.DrawEllipse(brush, null, new Point(x, y), r, r);
+        }
     }
 }

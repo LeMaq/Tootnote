@@ -29,8 +29,8 @@ public static class MidiFileWriter
             Meta(w, 0, 0x2F, Array.Empty<byte>());
         });
 
-        // track 2: the notes (metronome clicks are left out)
-        var notes = plan.Notes.Where(n => n.Channel != Channels.Click).ToList();
+        // track 2: the notes, drums included (the export plan is built without the metronome click)
+        var notes = plan.Notes.ToList();
         var events = new List<(long Tick, int Order, byte[] Bytes)>();
         foreach (int ch in notes.Select(n => n.Channel).Distinct())
             events.Add((0, 0, new[] { (byte)(0xC0 | ch), (byte)(programs.TryGetValue(ch, out var p) ? p : 0) }));

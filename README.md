@@ -39,6 +39,9 @@ Free, no ads, no account, works offline.
 - **Build progressions** and see every chord as a guitar or bass shape (on any tuning, with a capo) or a piano voicing.
 - **Find the key** automatically, change the mode of a whole progression, and see what chord could come next.
 - **Hear everything**, and play along on a stage that shows the next chord before it comes.
+- **Write songs, not just loops**: words under the chords, verses and choruses, and a play-along sheet that lights the line
+  you're singing. Paste a song from a chord site (chords over the words) or ChordPro, and copy it back out as ChordPro.
+- **Put a drummer under it**: 12 styles (rock to bossa, swing, waltz), 7 kits, fills, swing and a count-in.
 - **Plug in a MIDI keyboard** and Tootnote names what you play (`C3 G3 E4 B4 D5 → Cmaj9`).
 - **Learn as you go** with Toot: a guided tour, `?` cards that explain each idea (with the maths, for the curious)
   and an optional test with ear training.
@@ -53,7 +56,7 @@ report of what's broken all help a lot. Donations are coming soon.
 ## For developers
 
 ```bash
-dotnet test                              # 479 tests, including a layout check of every screen in every language
+dotnet test                              # 547 tests, including a layout check of every screen in every language
 dotnet run --project src/Tonnetz.Desktop # run it
 ```
 

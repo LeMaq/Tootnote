@@ -25,9 +25,9 @@ The old app wasn't wrong about theory. tonal.js spelled its chords correctly. It
 | Guitar shapes typed in by hand, only for those 14 | Shapes **searched on the fretboard** for any chord on any tuning |
 | 7 diatonic modes | 51 scale types: all modes of major, melodic minor, harmonic minor, harmonic major, double harmonic; symmetric, pentatonic, blues, bebop |
 | Standard tuning only | 15 presets + any custom tuning (incl. re-entrant ukulele) |
-| No tests on content | 479 tests, including exhaustive ones (below) |
+| No tests on content | 547 tests, including exhaustive ones (below) |
 
-## Status: 0.6.0 — MIDI keyboards, saved progressions + chord charts, tuning editor + capo, Linux and macOS, louder sound
+## Status: 0.7.0 — drums under the chords, songs with words and sections, a play-along lyric sheet, ChordPro in and out
 
 ```
 src/Tonnetz.Theory/        the engine (no UI, no dependencies)
@@ -42,7 +42,7 @@ src/Tonnetz.Desktop/       Windows, Linux and macOS host (Tootnote.exe / Tootnot
 src/Tonnetz.Android/       Android host (Tootnote.apk) — not in Tonnetz.slnx, so the solution builds without the Android workload
 src/Tonnetz.Cli/           command-line tool
 tests/Tonnetz.Theory.Tests 329 engine tests (incl. chord lab, approach chords, mode change)
-tests/Tonnetz.App.Tests    134 tests: the layout audit (every dialog, level, lens, tour step and language), behaviour, sound
+tests/Tonnetz.App.Tests    216 tests: the layout audit (every dialog, level, lens, tour step and language), behaviour, sound
 ```
 
 ### Build it: double-click
@@ -54,7 +54,7 @@ tests/Tonnetz.App.Tests    134 tests: the layout audit (every dialog, level, len
 | `build-all.bat` | both | prints ok/failed for each |
 | `build-linux-mac.sh` | `publish/Tootnote-<v>-linux-x64.tar.gz`, `…-macos-arm64.zip`, `…-macos-x64.zip` | on Linux, macOS or WSL; the macOS apps are ad-hoc signed only (see below) |
 
-Tagging a version (`git tag v0.6.0 && git push origin v0.6.0`) runs `.github/workflows/release.yml`: tests, all
+Tagging a version (`git tag v0.7.0 && git push origin v0.7.0`) runs `.github/workflows/release.yml`: tests, all
 platforms, a signed APK plus a Google Play bundle without the donation link, SHA-256 checksums, as a draft release.
 
 What the scripts take care of:
@@ -124,7 +124,7 @@ Shneiderman, Material's size classes) and the exact rules are in **[docs/UX.md](
     secondary dominant (*V of*) or the chords borrowed from the parallel key. Tap a cell to hear it, then replace or add.
 - **Chord picker**: roots on the circle of fifths, 70 chord types in 5 families, slash bass, or type any symbol.
 - **Identify notes**: tap keys or type notes → every reading with confidence, inversion, and "add one note".
-- **Sound** (see below): the progression with tempo, loop and click; every chord, shape, note and scale can be heard.
+- **Sound** (see below): the progression with tempo, loop, click and drums; every chord, shape, note and scale can be heard.
 - **Change the mode** (Key panel › Mode): *same home note* rebuilds every chord on its degree with the new mode's
   notes (F Lydian → F Ionian: G/F → Gm/F, Em7 → Em7♭5); *same notes* keeps the chords and moves home (C Ionian →
   A Aeolian). The home note is asked first, because F Lydian and C Ionian are the same seven notes. Secondary
@@ -176,6 +176,38 @@ The tests measure the output: the pitch of rendered notes is within ±0.5 % of 1
 their exact sample, bars are reported at exactly 0 / 96 000 / 144 000 samples at 120 BPM and 48 kHz, loops restart
 seamlessly, Stop leaves silence, and the MIDI file has the right header, tempo (666 667 µs at 90 BPM) and notes.
 Every rhythm keeps its notes inside the bar and never re-strikes a key that is still sounding.
+
+**Songs: words and sections.** Each bar can carry the words sung over it, the name of a section that starts there
+(Verse, Chorus …) and a "new line" mark; that is the whole song model, so everything that works on bars (key finding,
+playback, the library, transposing) keeps working. Words are stored exactly as written, spaces included, so a word split by
+a chord change ("be[Am7]gins") joins up again; words typed into a bar in the editor get a closing space when you leave the field
+(unless they end in "-"), so neighbouring bars don't run together; a line break inside a bar's words is a line that starts in that bar (a
+pick-up sung before the next chord). **Words and sections** (the ♪ button next to the library) edits them bar by bar and
+reads songs from the clipboard: **ChordPro** (`[Am]words`, `{c: Chorus}`, `{start_of_verse}`, `{title}`, `{tempo}`) or the
+**chords-over-lyrics** sheets of chord sites (a line of chords, the words under it; each chord takes the words from its
+column on; `[Verse 1]` / `Chorus:` headings become sections). Pasting a song in the library does the same. It copies the
+song out as ChordPro; bar lengths other than 4 beats go in an `{x_tootnote_beats: …}` line that other apps ignore, so a
+round trip keeps them. On the bar tiles the section name replaces the function letter (the colour band stays) and the
+words show under the shape. **Play** opens a song on its **sheet**: chords over the words, the line being sung a third
+of the way down, its bar lit with a bar underneath that fills as the bar goes by; lines already sung fade. A chord never starts before the one before it has ended (plus a gap): if the words under it are short, the next chord and its word move right, as on a printed chord sheet. On screens at
+least 760 × 560 the shapes of the chord now and the next one stand beside it. The drums fill into each new section and
+crash on its first bar. Tests check both text formats in and out, pick-ups and split words, the save / library round
+trip, the "changed since saving" mark, the sheet's rows and wrapping, and the layout in every language.
+
+**Drums.** The drum button (top bar, and on the play-along stage) puts a drum pattern under the progression, on the
+General MIDI percussion channel (10) with the SoundFont's GS kits as programs: Standard 0, Room 8, Power 16,
+Electronic 24, 808/909 25, Jazz 32, Brushes 40. Twelve styles (Rock, Pop, Funk, Disco, Half-time, Hip-hop, Shuffle, Swing,
+Bossa, Reggae, Ballad, Waltz) are step patterns, four steps a beat, repeated or cut to each bar's length. Intensity
+changes the pattern, not only the level: *Soft* drops ghost notes, plays hats on eighths and the side stick instead of the
+snare; *Busy* plays sixteenth hats and opens the hat on the "and" of 4. **Swing** puts the off-beat eighth at 50 % (straight)
+… 75 % of the beat (each style starts at its own feel: 66 % for Shuffle and Swing, about 2/3, the triplet). A **fill** (sixteenths from the
+snare down the toms, getting louder; two beats when busy, eighths when soft) ends the progression, so it leads back
+into bar 1 when looping, and optionally every 4 bars; a crash marks bar 1 and the bar after each fill. **Count-in**: one
+bar of sticks plays once before bar 1; loops never repeat it (the engine starts the sequence when the count-in ends).
+The drum level is the channel volume (CC 7); the default 65 % puts the drums 0–2 dB RMS under the chords (measured,
+built-in SoundFont). The play-along time line shows every hit in a lane under the bars. The tests check the exact beat
+of every groove note, the swing positions, where fills and crashes go, that the count-in lasts exactly 4 beats in
+samples, that every kit sounds and differs from Standard, and that the MIDI export carries the drums on channel 10.
 
 **Keeping the screen in time with the sound.** The engine publishes where the running sequence is (samples rendered
 since it started); the screen subtracts the output's buffering (WASAPI's reported latency, or the AudioTrack buffer)

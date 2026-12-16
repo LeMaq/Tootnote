@@ -6,7 +6,7 @@ body:
     attributes: { label: What happened, description: "What you did, what you expected, what you saw. A screenshot helps a lot." }
     validations: { required: true }
   - type: input
-    attributes: { label: Version, description: "View › About (e.g. 0.6.0)" }
+    attributes: { label: Version, description: "View › About (e.g. 0.7.0)" }
   - type: dropdown
     attributes:
       label: Platform

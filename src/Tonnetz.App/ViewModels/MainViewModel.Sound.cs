@@ -38,6 +38,12 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(StageVisible), nameof(CanShowStage))]
     public partial bool StageOpen { get; set; }
 
+    /// <summary>The song for the play-along sheet: one round of bars with their words (empty until Play).</summary>
+    [ObservableProperty] public partial IReadOnlyList<SheetBar> PlaySheet { get; set; } = Array.Empty<SheetBar>();
+
+    /// <summary>The play-along view shows the sheet (chords over the words) instead of the chord cards.</summary>
+    [ObservableProperty] public partial bool StageSheet { get; set; }
+
     /// <summary>Open the play-along view when Play is pressed (setting).</summary>
     [ObservableProperty] public partial bool OpenStageOnPlay { get; set; } = true;
 
@@ -74,6 +80,9 @@ public partial class MainViewModel
         }
         if (Loop) cards.AddRange(cards.ToList().Select(c => c with { Start = c.Start + at }));
         PlayCards = cards;
+        PlayDrums = BuildPlayDrums();
+        PlaySheet = Bars.Select((b, i) => new SheetBar(i, cards[i].Start, b.Beats, b.Chord.Symbol, Palette.FunctionColor(b.Function),
+            b.Lyric, b.NewLine, b.HasSection ? b.Section : null)).ToList();
     }
 
     private static bool IsWhiteKey(int midi) => ((midi % 12) + 12) % 12 is 0 or 2 or 4 or 5 or 7 or 9 or 11;
@@ -134,9 +143,11 @@ public partial class MainViewModel
             return;
         }
         BuildPlayCards();
+        var countIn = BuildCountIn();
+        StageSheet = HasLyrics;                     // a song opens on its words; chords alone on the cards
         IsPlaying = true;
         if (OpenStageOnPlay) StageOpen = true;
-        _sound.PlaySequence(BuildProgressionPlan(click: Click), Loop);
+        _sound.PlaySequence(BuildProgressionPlan(click: Click), Loop, countIn);
     }
 
     private void EndPlayback()
@@ -158,6 +169,7 @@ public partial class MainViewModel
     private void OnPlanChanged()
     {
         if (_loading || !IsPlaying || _sound is null) return;
+        LeadInBeats = 0;
         BuildPlayCards();
         _sound.PlaySequence(BuildProgressionPlan(click: Click), Loop);
     }
@@ -262,6 +274,7 @@ public partial class MainViewModel
         Audition = s.Audition;
         OpenStageOnPlay = s.OpenStageOnPlay;
         _customSoundFont = s.SoundFont;
+        LoadDrumSettings(s);
         if (_sound is not null)
         {
             _sound.SetProgram(Channels.Guitar, s.GuitarProgram);
@@ -272,7 +285,14 @@ public partial class MainViewModel
         _soundSettingsLoaded = true;
     }
 
-    private SoundSettings SaveSoundSettings() => new()
+    private SoundSettings SaveSoundSettings()
+    {
+        var s = NewSoundSettings();
+        SaveDrumSettings(s);
+        return s;
+    }
+
+    private SoundSettings NewSoundSettings() => new()
     {
         Bpm = Bpm,
         Loop = Loop,
@@ -390,7 +410,11 @@ public partial class MainViewModel
 
     public PlaybackPlan BuildProgressionPlan(bool click)
         => Arranger.Progression(Bars.Select(b => new PlayBar(KeysFor(b), b.Beats)).ToList(),
-            ChannelFor(Instrument), Bpm, SelectedRhythm.Rhythm, StrumFor(Instrument), click);
+            ChannelFor(Instrument), Bpm, SelectedRhythm.Rhythm, StrumFor(Instrument), click, DrumsOn ? CurrentDrums : null, SectionStarts());
+
+    /// <summary>Indexes of the bars where a section starts (the drums fill into them).</summary>
+    private IReadOnlyCollection<int> SectionStarts() =>
+        Enumerable.Range(0, Bars.Count).Where(i => i > 0 && Bars[i].HasSection).ToHashSet();
 
     /// <summary>Plays the selected chord when auditioning is on (not while the progression plays: that would clash).</summary>
     private void HearSelection()
@@ -535,11 +559,15 @@ public partial class MainViewModel
 
     // ───────────────────────── MIDI export ─────────────────────────
 
-    /// <summary>The progression as a Standard MIDI File (same notes and timing as playback, without the click).</summary>
+    /// <summary>The progression as a Standard MIDI File (same notes and timing as playback, drums included, without the click).</summary>
     public byte[] ExportMidi()
     {
         int ch = ChannelFor(Instrument);
-        var programs = new Dictionary<int, int> { [ch] = _sound?.ProgramOf(ch) ?? (ch == Channels.Piano ? 0 : ch == Channels.Bass ? 33 : 25) };
+        var programs = new Dictionary<int, int>
+        {
+            [ch] = _sound?.ProgramOf(ch) ?? (ch == Channels.Piano ? 0 : ch == Channels.Bass ? 33 : 25),
+            [Channels.Drums] = SelectedDrumKit.Program,
+        };
         string title = string.Join(" ", Bars.Select(b => b.Chord.AsciiSymbol));
         return MidiFileWriter.Write(BuildProgressionPlan(click: false), programs, title.Length > 120 ? title[..120] : title);
     }

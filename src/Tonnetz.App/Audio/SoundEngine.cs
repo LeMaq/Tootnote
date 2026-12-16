@@ -38,11 +38,12 @@ public sealed class SoundEngine : IAudioSource
 
     private long _visibleStart = -1;        // sequence start, readable from the UI thread (-1 = no sequence)
     private double _visibleLength, _visibleBpm;
-    private volatile bool _visibleLoop;
+    private volatile bool _visibleLoop, _visibleRestarted;
+    private bool _restarted;                 // the sequence has looped at least once
 
     /// <summary>
     /// Where the running sequence is, in beats, as rendered (subtract the output latency to get what is heard).
-    /// Null when no sequence runs. Safe to call from any thread.
+    /// Null when no sequence runs. Negative before the first beat: during a count-in, −4 … 0. Safe to call from any thread.
     /// </summary>
     public double? SequenceBeat(double latencySeconds = 0)
     {
@@ -50,8 +51,8 @@ public sealed class SoundEngine : IAudioSource
         if (start < 0) return null;
         double seconds = (SamplesRendered - start) / (double)SampleRate - latencySeconds;
         double beat = seconds * _visibleBpm / 60.0;
-        if (beat < 0 && _visibleLoop) beat += _visibleLength;   // just after a loop restart, the end is still sounding
-        return Math.Max(0, beat);
+        if (beat < 0 && _visibleLoop && _visibleRestarted) beat += _visibleLength;   // just after a loop restart, the end is still sounding
+        return beat;
     }
 
     public SoundEngine(SoundFont soundFont, int sampleRate)
@@ -69,6 +70,8 @@ public sealed class SoundEngine : IAudioSource
             _synth.ProcessMidiMessage(ch, 0xB0, 91, 36);   // reverb send
             _synth.ProcessMidiMessage(ch, 0xB0, 93, 0);    // no chorus
         }
+        _synth.ProcessMidiMessage(Channels.Drums, 0xB0, 91, 20);   // drums: a little room, less than the chords
+        _synth.ProcessMidiMessage(Channels.Drums, 0xB0, 93, 0);
         SetProgramNow(Channels.Piano, 0);       // Acoustic Grand Piano
         SetProgramNow(Channels.Guitar, 25);     // Acoustic Guitar (steel)
         SetProgramNow(Channels.Bass, 33);       // Electric Bass (finger)
@@ -87,8 +90,12 @@ public sealed class SoundEngine : IAudioSource
     public void LiveSustain(bool down) => _commands.Enqueue(() => _synth.ProcessMidiMessage(Channels.Live, 0xB0, 64, down ? 127 : 0));
     public void LiveAllOff() => _commands.Enqueue(() => _synth.NoteOffAll(Channels.Live, false));
 
-    /// <summary>General MIDI program (0–127) for a channel.</summary>
+    /// <summary>General MIDI program (0–127) for a channel. On the drum channel this picks the kit.</summary>
     public void SetProgram(int channel, int program) => _commands.Enqueue(() => SetProgramNow(channel, program));
+
+    /// <summary>Channel volume (MIDI CC 7, 0–127): the level of the drums against the chords.</summary>
+    public void SetChannelVolume(int channel, int value) =>
+        _commands.Enqueue(() => _synth.ProcessMidiMessage(channel, 0xB0, 7, Math.Clamp(value, 0, 127)));
 
     /// <summary>
     /// Retunes everything so that A4 sounds at <paramref name="hz"/> (12-TET), with pitch bend: ±2 semitones over
@@ -124,16 +131,21 @@ public sealed class SoundEngine : IAudioSource
         foreach (var off in offs) Release(off);
     }
 
-    /// <summary>Starts the sequence (replacing any running one). Looping restarts it seamlessly at its end.</summary>
-    public void PlaySequence(PlaybackPlan plan, bool loop) => _commands.Enqueue(() =>
+    /// <summary>
+    /// Starts the sequence (replacing any running one). Looping restarts it seamlessly at its end. A
+    /// <paramref name="leadIn"/> (a count-in) plays first, once: the sequence starts when it ends, and loops never repeat it.
+    /// </summary>
+    public void PlaySequence(PlaybackPlan plan, bool loop, PlaybackPlan? leadIn = null) => _commands.Enqueue(() =>
     {
         StopSequenceNow(notify: false);
         _sequence = plan;
-        _sequenceStart = _now;
-        _loop = loop;
         _sequenceId++;
+        if (leadIn is not null) Schedule(leadIn with { Markers = Array.Empty<PlannedMarker>() }, _now, isSequence: true);
+        _sequenceStart = _now + (leadIn is null ? 0 : ToSamples(leadIn.LengthBeats, plan.Bpm));
+        _loop = loop;
+        _restarted = false;
         Publish();
-        Schedule(plan, _now, isSequence: true);
+        Schedule(plan, _sequenceStart, isSequence: true);
     });
 
     /// <summary>Changes looping of the running sequence without restarting it.</summary>
@@ -229,6 +241,7 @@ public sealed class SoundEngine : IAudioSource
         {
             if (_loop)
             {
+                _restarted = true;
                 _sequenceStart = SequenceEnd;
                 Schedule(_sequence, _sequenceStart, isSequence: true);
                 Publish();
@@ -331,6 +344,7 @@ public sealed class SoundEngine : IAudioSource
         _visibleLength = _sequence.LengthBeats;
         _visibleBpm = _sequence.Bpm;
         _visibleLoop = _loop;
+        _visibleRestarted = _restarted;
         Interlocked.Exchange(ref _visibleStart, _sequenceStart);
     }
 

@@ -33,6 +33,9 @@ public partial class PlayAlongView : UserControl
     {
         bool narrow = size.Width < 560;
         StageCloseLabel.IsVisible = !narrow;
+        StageDrumsLabel.IsVisible = !narrow;
+        SheetLabel.IsVisible = !narrow;
+        SheetSide.IsVisible = size.Width >= 760 && size.Height >= 560;   // the shapes need room; the sheet alone otherwise
     }
 
     private void Toggle()
@@ -42,6 +45,8 @@ public partial class PlayAlongView : UserControl
         _running = want;
         if (!want) return;
         _beat = -1;
+        _sideIndex = -1;
+        if (Vm is { } vm) ShowSideCards(vm, 0);
         _clock.Restart();
         _lastFrame = 0;
         Request();
@@ -63,8 +68,15 @@ public partial class PlayAlongView : UserControl
         var vm = Vm;
         double now = _clock.Elapsed.TotalSeconds, dt = now - _lastFrame;
         _lastFrame = now;
-        if (vm is not null && vm.PlaybackBeat is { } measured && vm.PlayLength > 0)
+        if (vm is not null && vm.PlaybackBeat is { } counting && counting < -0.05 && vm.LeadInBeats > 0)
         {
+            // the count-in: the first card waits, the beats count down
+            _beat = -1;
+            ShowCountIn(vm, counting);
+        }
+        else if (vm is not null && vm.PlaybackBeat is { } measured && vm.PlayLength > 0)
+        {
+            measured = Math.Max(0, measured);
             double length = vm.PlayLength;
             if (_beat < 0) _beat = measured;
             else
@@ -86,16 +98,45 @@ public partial class PlayAlongView : UserControl
         Request();
     }
 
+    private void ShowCountIn(MainViewModel vm, double beat)
+    {
+        _lane ??= Lane.ItemsPanelRoot as PlayLane;
+        if (_lane is not null) _lane.Beat = 0;
+        Timeline.Beat = 0;
+        Sheet.Beat = -1;
+        ShowSideCards(vm, 0);
+        int total = (int)Math.Round(vm.LeadInBeats);
+        int now = Math.Clamp(total + (int)Math.Floor(beat) + 1, 1, total);
+        string bar = L.T("Count-in");
+        string count = string.Join(" ", Enumerable.Range(1, total).Select(b => b == now ? b.ToString() : "·"));
+        if (bar != _bar) BarText.Text = _bar = bar;
+        if (count != _count) CountText.Text = _count = count;
+    }
+
+    private int _sideIndex = -1;
+
+    /// <summary>The shapes beside the sheet: the chord being played and the next one.</summary>
+    private void ShowSideCards(MainViewModel vm, int index)
+    {
+        var cards = vm.PlayCards;
+        if (index == _sideIndex && NowCard.Content == (index < cards.Count ? cards[index] : null)) return;
+        _sideIndex = index;
+        NowCard.Content = index < cards.Count ? cards[index] : null;
+        NextCard.Content = index + 1 < cards.Count ? cards[index + 1] : null;
+    }
+
     private void Show(MainViewModel vm, double beat)
     {
         _lane ??= Lane.ItemsPanelRoot as PlayLane;
         if (_lane is not null) _lane.Beat = beat;
         Timeline.Beat = beat;
+        if (vm.StageSheet && vm.PlayLength > 0) Sheet.Beat = beat % vm.PlayLength;
 
         var cards = vm.PlayCards;
         if (cards.Count == 0) return;
         var (i, _) = PlayLane.Locate(cards, beat, 1);
         var card = cards[i];
+        ShowSideCards(vm, i);
         int bars = vm.Bars.Count;
         string bar = L.F("Bar {0}/{1}", card.Bar + 1, bars);
         int beatInBar = (int)Math.Floor(beat - card.Start) + 1;

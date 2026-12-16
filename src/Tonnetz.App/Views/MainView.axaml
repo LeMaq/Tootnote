@@ -38,6 +38,9 @@
         <DataTemplate DataType="vm:LibraryViewModel">
             <views:LibraryView />
         </DataTemplate>
+        <DataTemplate DataType="vm:SongEditorViewModel">
+            <views:SongEditorView />
+        </DataTemplate>
         <DataTemplate DataType="vm:ConceptCardViewModel">
             <views:ConceptCardView />
         </DataTemplate>
@@ -130,6 +133,18 @@
                             <c:StrokeIcon Kind="{Binding PlayIcon}" />
                             <TextBlock x:Name="PlayLabel" Text="{Binding PlayText}" VerticalAlignment="Center" MinWidth="30" />
                         </StackPanel>
+                    </Button>
+                    <Button x:Name="DrumsButton" Classes="ghost" Classes.on="{Binding DrumsOn}" ToolTip.Tip="{l:T 'Drums under the chords'}"
+                            AutomationProperties.Name="{l:T 'Drums'}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:StrokeIcon Kind="drum" />
+                            <TextBlock x:Name="DrumsLabel" Text="{Binding DrumsText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <views:DrumsView />
+                            </Flyout>
+                        </Button.Flyout>
                     </Button>
                     <Button x:Name="SoundButton" Classes="ghost" ToolTip.Tip="{l:T 'Tempo, loop, click, sounds, MIDI export'}" AutomationProperties.Name="{l:T 'Sound settings'}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -270,18 +285,22 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="10">
                     <Grid x:Name="ProgressionHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
                         <StackPanel Spacing="1" VerticalAlignment="Center">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Height="30" x:Name="ProgressionTitleRow">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Height="30" x:Name="ProgressionTitleRow">
                                 <Button x:Name="LibraryButton" Classes="ghost icon small" Command="{Binding OpenLibraryCommand}"
                                         ToolTip.Tip="{l:T 'My progressions: save, open, new, copy as text'}" AutomationProperties.Name="{l:T 'My progressions'}">
                                     <c:StrokeIcon Kind="folder" Width="16" Height="16" />
                                 </Button>
+                                <Button x:Name="SongButton" Grid.Column="1" Classes="ghost icon small" Classes.on="{Binding HasLyrics}" Command="{Binding OpenSongEditorCommand}"
+                                        ToolTip.Tip="{l:T 'Words and sections: lyrics under the chords, Verse, Chorus …'}" AutomationProperties.Name="{l:T 'Words and sections'}">
+                                    <c:StrokeIcon Kind="lyrics" Width="16" Height="16" />
+                                </Button>
                                 <!-- the title gives way (…) before the pager does -->
-                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" HorizontalAlignment="Left">
+                                <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" HorizontalAlignment="Left">
                                     <TextBlock Text="{Binding ProgressionTitle}" Classes="label trim" VerticalAlignment="Center" MaxWidth="220"
                                                ToolTip.Tip="{Binding ProgressionTitle}" />
                                     <c:HelpBadge Grid.Column="1" Concept="degree-roman" />
                                 </Grid>
-                                <c:Pager Grid.Column="2" Target="{Binding #BarList}" />
+                                <c:Pager Grid.Column="3" Target="{Binding #BarList}" />
                             </Grid>
                             <TextBlock Text="{Binding SelectionText}" Classes="muted trim" />
                         </StackPanel>
@@ -316,6 +335,7 @@
                                         <MenuItem Header="{l:T 'Replace this chord'}" Command="{Binding ReplaceChordCommand}" />
                                         <MenuItem Header="{l:T 'Insert a chord after this one'}" Command="{Binding InsertChordCommand}" />
                                         <MenuItem Header="{l:T 'Duplicate'}" Command="{Binding DuplicateCommand}" />
+                                        <MenuItem Header="{l:T 'Words and sections…'}" Command="{Binding OpenSongEditorCommand}" />
                                         <MenuItem Header="{l:T 'Move left'}" Command="{Binding MoveLeftCommand}" />
                                         <MenuItem Header="{l:T 'Move right'}" Command="{Binding MoveRightCommand}" />
                                         <MenuItem Header="{l:T 'Change length (4 → 2 → 1 → 8 beats)'}" Command="{Binding CycleBeatsCommand}" />
@@ -335,16 +355,19 @@
                                 <Button Classes="surface bartile" Classes.selected="{Binding IsSelected}" Classes.playing="{Binding IsPlaying}" HorizontalAlignment="Stretch" VerticalAlignment="Top"
                                         Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectBarCommand}" DoubleTapped="OnBarDoubleTapped"
                                         CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
-                                    <Grid RowDefinitions="3,Auto,Auto,*">
+                                    <Grid RowDefinitions="3,Auto,Auto,*,Auto">
                                         <Border Background="{Binding FunctionBrush}" CornerRadius="11,11,0,0" />
                                         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="10,6,10,0">
                                             <TextBlock Text="{Binding Roman}" Classes="head trim" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{x:Static theme:Palette.MutedBrush}"
                                                        IsVisible="{Binding #Root.((vm:MainViewModel)DataContext).ShowRoman}" />
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding ShowFunction}">
                                                 <Ellipse Width="8" Height="8" Fill="{Binding FunctionBrush}" VerticalAlignment="Center" />
                                                 <TextBlock Text="{Binding FunctionShort}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding FunctionBrush}" />
                                             </StackPanel>
+                                            <!-- a section starts here: its name instead of the function (the colour band still shows it) -->
+                                            <TextBlock Grid.Column="1" Text="{Binding SectionLabel}" IsVisible="{Binding HasSection}" Classes="trim" MaxWidth="64"
+                                                       FontSize="10.5" FontWeight="Bold" LetterSpacing="0.6" Foreground="{x:Static theme:Palette.AccentBrush}" />
                                         </Grid>
                                         <Viewbox Grid.Row="2" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="28" Margin="10,1,10,0">
                                             <TextBlock Text="{Binding Symbol}" Classes="head" FontSize="21" />
@@ -358,6 +381,8 @@
                                                            Foreground="{x:Static theme:Palette.TextBrush}" />
                                             </StackPanel>
                                         </Panel>
+                                        <TextBlock Grid.Row="4" Classes="barlyric trim" Classes.has="{Binding HasLyric}" Text="{Binding LyricPreview}"
+                                                   FontSize="11.5" FontStyle="Italic" Margin="10,0,10,6" Foreground="{x:Static theme:Palette.MutedBrush}" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>

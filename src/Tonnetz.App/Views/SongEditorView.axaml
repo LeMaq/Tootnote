@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tonnetz.App.Localization"
+             xmlns:vm="using:Tonnetz.App.ViewModels"
+             xmlns:c="using:Tonnetz.App.Controls"
+             xmlns:theme="using:Tonnetz.App.Theme"
+             x:Class="Tonnetz.App.Views.SongEditorView"
+             x:DataType="vm:SongEditorViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBox.section">
+            <Setter Property="Width" Value="120" />
+        </Style>
+        <Style Selector=":is(Control).narrow TextBox.section">
+            <Setter Property="Width" Value="76" />
+        </Style>
+        <Style Selector=":is(Control).narrow TextBlock.rownum">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <!-- Words and sections, bar by bar. Fixed size: the bars are paged. -->
+    <Border x:Name="SongRoot" Background="{x:Static theme:Palette.PanelBrush}" BorderBrush="{x:Static theme:Palette.Line2Brush}" BorderThickness="1"
+            CornerRadius="16" MaxWidth="820" MaxHeight="760" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+            <Border x:Name="SongHeader" BorderBrush="{x:Static theme:Palette.LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="{l:T 'Words and sections'}" Classes="head trim" FontSize="21" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="primary small" Command="{Binding CloseCommand}" Content="{l:T 'Done'}" MinWidth="80"
+                            HorizontalContentAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid x:Name="SongBody" Grid.Row="1" Margin="20,12" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+                <TextBlock Text="{l:T 'Write the words sung over each bar. A section (Verse, Chorus …) starts at its bar; tick ↵ where a new line of the song begins.'}"
+                           Classes="muted wrap" FontSize="13" />
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{l:T 'BAR'}" Classes="label trim" Width="88" />
+                    <TextBlock Grid.Column="1" Text="{l:T 'SECTION'}" Classes="label trim" x:Name="SectionHead" Width="120" />
+                    <TextBlock Grid.Column="2" Text="{l:T 'WORDS'}" Classes="label trim" />
+                    <TextBlock Grid.Column="3" Text="↵" Classes="label" Width="32" TextAlignment="Center" ToolTip.Tip="{l:T 'A new line of the song starts at this bar'}" />
+                    <c:Pager Grid.Column="4" Target="{Binding #RowList}" />
+                </Grid>
+                <c:PagedItems x:Name="RowList" Grid.Row="2" ItemsSource="{Binding Rows}" Spacing="6" VerticalAlignment="Top">
+                    <c:PagedItems.ItemTemplate>
+                        <DataTemplate DataType="vm:SongRow">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" MinHeight="38">
+                                <Border Width="88" Classes="well" Padding="8,4" VerticalAlignment="Stretch">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Text="{Binding NumberText}" Classes="mono faint rownum" FontSize="11" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Bar.Symbol}" Classes="head trim" FontSize="14" VerticalAlignment="Center"
+                                                   Foreground="{Binding Bar.FunctionBrush}" />
+                                    </Grid>
+                                </Border>
+                                <TextBox Grid.Column="1" Classes="section" Text="{Binding Bar.Section}" MaxLength="24" VerticalContentAlignment="Center"
+                                         PlaceholderText="—" AutomationProperties.Name="{l:T 'Section'}" />
+                                <TextBox Grid.Column="2" Text="{Binding Bar.Lyric}" LostFocus="OnWordsDone" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="400"
+                                         VerticalContentAlignment="Center" AutomationProperties.Name="{l:T 'Words'}" />
+                                <CheckBox Grid.Column="3" IsChecked="{Binding Bar.NewLine}" Width="32" MinWidth="32" Padding="0" HorizontalAlignment="Center"
+                                          ToolTip.Tip="{l:T 'A new line of the song starts at this bar'}" AutomationProperties.Name="{l:T 'New line'}" />
+                            </Grid>
+                        </DataTemplate>
+                    </c:PagedItems.ItemTemplate>
+                </c:PagedItems>
+
+                <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                    <Button Classes="ghost small" Click="OnPaste"
+                            ToolTip.Tip="{l:T 'Replace the progression with a song from the clipboard: ChordPro, or chords over the words as chord sites show them'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="paste" Width="15" Height="15" /><TextBlock Text="{l:T 'Paste a song'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="ghost small" Click="OnCopy" ToolTip.Tip="{l:T 'Copy the song as ChordPro (chords in brackets inside the words)'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:StrokeIcon Kind="copy" Width="15" Height="15" /><TextBlock Text="{l:T 'Copy as ChordPro'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                </WrapPanel>
+                <TextBlock Grid.Row="4" Text="{Binding Status}" Classes="wrap" FontSize="12" Foreground="{x:Static theme:Palette.AccentBrush}" MinHeight="16" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

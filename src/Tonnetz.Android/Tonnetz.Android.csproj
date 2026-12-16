@@ -8,8 +8,8 @@
     <ApplicationId>com.tootnote.app</ApplicationId>
     <ApplicationTitle>Tootnote</ApplicationTitle>
     <!-- Bump ApplicationVersion for every release you install over an older one -->
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.6</ApplicationDisplayVersion>
+    <ApplicationVersion>70</ApplicationVersion>
+    <ApplicationDisplayVersion>0.7.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
   </PropertyGroup>

@@ -1,5 +1,5 @@
 # Builds every platform and publishes a GitHub Release when a version tag is pushed:
-#   git tag v0.6.0 && git push origin v0.6.0
+#   git tag v0.7.0 && git push origin v0.7.0
 # Needs two repository secrets (Settings › Secrets › Actions), so the APK is signed with YOUR key and installs over
 # earlier versions:  ANDROID_KEYSTORE_BASE64  (base64 of signing/tonnetz.keystore)  and  ANDROID_KEYSTORE_PASSWORD.
 name: release
@@ -47,7 +47,15 @@ jobs:
           cp publish/_build/aab/*-Signed.aab "publish/Tootnote-$v-googleplay.aab"
       - name: Checksums
         run: cd publish && sha256sum Tootnote-* > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      # a release published by hand (with the APK signed on the author's PC) is left alone: CI then only tests and builds
+      - name: Is there a release already?
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.existing.outputs.found != 'true'
+        uses: softprops/action-gh-release@v2
         with:
           draft: true
           files: |

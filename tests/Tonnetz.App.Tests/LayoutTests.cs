@@ -320,6 +320,40 @@ public class LayoutTests
         window.Close();
     }
 
+    /// <summary>A song (words + sections on the bar tiles), then its words editor, at every size.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Sizes))]
+    public void Song_and_its_editor_fit(int w, int h)
+    {
+        var (window, vm) = Open(w, h, v => v.ImportChart(SongTests.Song, out _));
+        AssertClean(window, $"song_workspace_{w}x{h}");
+        vm.OpenSongEditorCommand.Execute(null);
+        Settle(window);
+        AssertClean(window, $"song_editor_{w}x{h}");
+        window.Close();
+    }
+
+    /// <summary>The play-along sheet (chords over the words, shapes beside them on wide screens), at every size.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Sizes))]
+    public void Play_along_sheet_fits(int w, int h)
+    {
+        var (window, vm) = Open(w, h, v => { v.ImportChart(SongTests.Song, out _); v.DrumsOn = true; });
+        vm.BuildPlayCards();
+        vm.StageSheet = true;
+        vm.IsPlaying = true;
+        vm.StageOpen = true;
+        Settle(window);
+        var sheet = window.GetVisualDescendants().OfType<LyricSheet>().Single();
+        foreach (var beat in new[] { 1.0, 18.5 })
+        {
+            sheet.Beat = beat;
+            Settle(window);
+            AssertClean(window, $"stage_sheet_{w}x{h}_b{beat:0.0}");
+        }
+        window.Close();
+    }
+
     /// <summary>The play-along view at rest (NOW + NEXT fully shown) and in the middle of a change, at every size.</summary>
     [AvaloniaTheory]
     [MemberData(nameof(Sizes))]
@@ -329,7 +363,7 @@ public class LayoutTests
         {
             var (window, vm) = Open(w, h, v =>
             {
-                if (instrument == "piano") v.IsPiano = true;
+                if (instrument == "piano") { v.IsPiano = true; v.DrumsOn = true; }   // the drum lane under the time line
             });
             vm.BuildPlayCards();
             vm.IsPlaying = true;

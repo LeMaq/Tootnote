@@ -64,6 +64,25 @@ public sealed class SoundSettings
     public string? MidiDevice { get; set; }
     /// <summary>Play the MIDI keyboard through the app's synth.</summary>
     public bool MidiMonitor { get; set; } = true;
+
+    // drums
+    public bool Drums { get; set; }
+    /// <summary>Name of the <c>DrumStyle</c>.</summary>
+    public string DrumStyle { get; set; } = "Rock";
+    /// <summary>Program of the kit on the drum channel (0 Standard, 8 Room, 16 Power …).</summary>
+    public int DrumKit { get; set; }
+    /// <summary>Off-beat eighth position in % of the beat (50 straight … 75).</summary>
+    public double Swing { get; set; } = 50;
+    /// <summary>0 soft, 1 groove, 2 busy.</summary>
+    public int DrumIntensity { get; set; } = 1;
+    public bool FillAtEnd { get; set; } = true;
+    /// <summary>A fill every this many bars (0 = only at the end).</summary>
+    public int FillEvery { get; set; }
+    public bool DrumCrash { get; set; } = true;
+    public bool FillBeforeSections { get; set; } = true;
+    public bool CountIn { get; set; } = true;
+    /// <summary>65 % (CC 7 = 83) puts the drums 0–2 dB under the chords (measured RMS, built-in SoundFont).</summary>
+    public double DrumVolume { get; set; } = 65;
 }
 
 public sealed class BarData
@@ -72,6 +91,12 @@ public sealed class BarData
     public double Beats { get; set; } = 4;
     public int Shape { get; set; }
     public string? PianoVoicing { get; set; }
+    /// <summary>A section ("Verse", "Chorus" …) starts at this bar.</summary>
+    public string? Section { get; set; }
+    /// <summary>The words sung over this bar.</summary>
+    public string? Lyric { get; set; }
+    /// <summary>A lyric line starts at this bar.</summary>
+    public bool NewLine { get; set; }
 }
 
 /// <summary>Saves the working session as JSON in the user's app-data folder (nothing is written when Path is null).</summary>

@@ -4,7 +4,7 @@ namespace Tonnetz.App;
 public static class AppInfo
 {
     public const string Name = "Tootnote";
-    public const string Version = "0.6.0";
+    public const string Version = "0.7.0";
     public const string Author = "Rafael Maquiné Lopes";
     public const string SourceUrl = "https://github.com/LeMaq/Tootnote";
     public const string NoticesUrl = SourceUrl + "/blob/main/THIRD-PARTY-NOTICES.md";

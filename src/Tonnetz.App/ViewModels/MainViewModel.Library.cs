@@ -19,8 +19,11 @@ public partial class MainViewModel
     /// <summary>The progression header: "PROGRESSION", or the saved name ("•" when changed since saving).</summary>
     [ObservableProperty] public partial string ProgressionTitle { get; set; } = "";
 
-    private string Snapshot() =>
-        string.Join(" ", Bars.Select(b => $"{b.Chord.AsciiSymbol}:{b.Beats}")) + $"|{IsAutoKey}|{ManualTonic}|{ManualMode?.Name}";
+    private string Snapshot() => SnapshotOf(Bars.Select(b => b.ToData()), IsAutoKey, ManualTonic, ManualMode?.Name);
+
+    /// <summary>What "changed since saving" compares: chords, lengths, sections, words and the key.</summary>
+    private static string SnapshotOf(IEnumerable<BarData> bars, bool autoKey, string? tonic, string? mode) =>
+        string.Join(" ", bars.Select(b => $"{b.Symbol}:{b.Beats}:{b.Section}:{b.NewLine}:{b.Lyric}")) + $"|{autoKey}|{tonic}|{mode}";
 
     private void UpdateProgressionTitle()
     {
@@ -29,11 +32,12 @@ public partial class MainViewModel
     }
 
     [RelayCommand] private void OpenLibrary() => Overlay = new LibraryViewModel(this);
+    [RelayCommand] private void OpenSongEditor() => Overlay = new SongEditorViewModel(this);
 
     private ProgressionFile CurrentFile(string name) => new()
     {
         Name = name,
-        Bars = Bars.Select(b => new BarData { Symbol = b.Chord.AsciiSymbol, Beats = b.Beats, Shape = b.ShapeIndex, PianoVoicing = b.PianoVoicingName }).ToList(),
+        Bars = Bars.Select(b => b.ToData()).ToList(),
         AutoKey = IsAutoKey,
         Tonic = ManualTonic,
         Mode = ManualMode?.Name ?? "Ionian",
@@ -53,9 +57,7 @@ public partial class MainViewModel
     public bool OpenFromLibrary(string name)
     {
         if (Library.Get(name) is not { } f) return false;
-        var bars = f.Bars.Select(b => Chord.TryParse(b.Symbol, out var c) && c is not null
-            ? new BarViewModel(c, b.Beats) { ShapeIndex = Math.Max(0, b.Shape), PianoVoicingName = b.PianoVoicing } : null)
-            .OfType<BarViewModel>().ToList();
+        var bars = f.Bars.Select(BarViewModel.FromData).OfType<BarViewModel>().ToList();
         if (bars.Count == 0) return false;
         _loading = true;
         Bars.Clear();
@@ -94,6 +96,48 @@ public partial class MainViewModel
         Refresh();
     }
 
+    /// <summary>
+    /// Replaces the progression with a song read from text (ChordPro, or chords over lyrics): chords, words, sections,
+    /// and the tempo when the text has one. False (and nothing changed) when there are no chords.
+    /// </summary>
+    public bool ImportSong(string text, out string? note)
+    {
+        var r = SongText.Read(text);
+        note = r.Unknown.Count == 0 ? null : L.F("Not chords, skipped: {0}", string.Join(" ", r.Unknown.Distinct().Take(6)));
+        var bars = r.Bars.Select(BarViewModel.FromData).OfType<BarViewModel>().ToList();
+        if (bars.Count == 0)
+        {
+            note ??= L.T("There are no chords in that text.");
+            return false;
+        }
+        _loading = true;
+        Bars.Clear();
+        foreach (var b in bars) Bars.Add(b);
+        IsAutoKey = true;
+        if (r.Bpm is { } bpm) Bpm = Math.Clamp(bpm, 30, 300);
+        CurrentName = null;
+        _savedSnapshot = null;
+        _loading = false;
+        SelectBar(Bars[0], audition: false);
+        Refresh();
+        return true;
+    }
+
+    /// <summary>The progression as a ChordPro song (sections, words, chords; lengths in a Tootnote line other apps ignore).</summary>
+    public string SongTextNow() => SongText.Write(CurrentName, Bpm, Bars.Select(b => b.ToData()).ToList());
+
+    /// <summary>Some bar has words.</summary>
+    public bool HasLyrics => Bars.Any(b => b.HasLyric);
+
+    /// <summary>Words, sections or line breaks were edited: keep them, and show them where the progression plays.</summary>
+    public void SongChanged()
+    {
+        OnPropertyChanged(nameof(HasLyrics));
+        Save();
+        if (IsPlaying) BuildPlayCards();
+        if (DrumsOn) OnPlanChanged();
+    }
+
     /// <summary>The progression as a chord chart (title, key, tempo, bars).</summary>
     public string ChartText() => ChordChart.Write(CurrentName, KeyForIndex(0).Name, Bpm, Bars.Select(b => (b.Chord, b.Beats)).ToList());
 
@@ -103,6 +147,7 @@ public partial class MainViewModel
     /// </summary>
     public bool ImportChart(string text, out string? note)
     {
+        if (SongText.LooksLikeSong(text)) return ImportSong(text, out note);
         var r = ChordChart.Read(text);
         note = r.Unknown.Count == 0 ? null : L.F("Not chords, skipped: {0}", string.Join(" ", r.Unknown.Take(6)));
         if (r.Bars.Count == 0)

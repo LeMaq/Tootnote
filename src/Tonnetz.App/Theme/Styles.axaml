@@ -112,6 +112,14 @@
         <Setter Property="Foreground" Value="{x:Static theme:Palette.FaintBrush}" />
         <Setter Property="Opacity" Value="0.55" />
     </Style>
+    <!-- a ghost button for something that is switched on (the drums): accent text and frame -->
+    <Style Selector="Button.ghost.on">
+        <Setter Property="Foreground" Value="{x:Static theme:Palette.AccentBrush}" />
+        <Setter Property="BorderBrush" Value="#6B5520" />
+    </Style>
+    <Style Selector="Button.ghost.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{x:Static theme:Palette.AccentBrush}" />
+    </Style>
     <Style Selector="Button.icon">
         <Setter Property="Padding" Value="8,0" />
     </Style>
@@ -136,6 +144,16 @@
         <Setter Property="Height" Value="62" />
     </Style>
     <Style Selector=":is(Control).mini Panel.bardiagram">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- the small tiles keep the chord: the words show on the big tiles and in the play-along sheet -->
+    <Style Selector="TextBlock.barlyric">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.barlyric.has">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).mini TextBlock.barlyric.has">
         <Setter Property="IsVisible" Value="False" />
     </Style>
 

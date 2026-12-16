@@ -27,7 +27,8 @@ public sealed class SoundService : IDisposable
     private Task? _loading;
     private readonly object _gate = new();
     private float _gain = 0.8f;
-    private readonly Dictionary<int, int> _programs = new() { [Channels.Piano] = 0, [Channels.Guitar] = 25, [Channels.Bass] = 33 };
+    private readonly Dictionary<int, int> _programs = new() { [Channels.Piano] = 0, [Channels.Guitar] = 25, [Channels.Bass] = 33, [Channels.Drums] = 0 };
+    private int _drumLevel = 100;
 
     /// <summary>The bar that just started (UI thread).</summary>
     public event Action<int>? BarStarted;
@@ -99,6 +100,7 @@ public sealed class SoundService : IDisposable
         var engine = new SoundEngine(font, output?.SampleRate ?? 48000) { Gain = _gain };
         foreach (var (ch, program) in _programs) engine.SetProgram(ch, program);
         engine.SetProgram(Channels.Live, _programs[Channels.Piano]);
+        engine.SetChannelVolume(Channels.Drums, _drumLevel);
         engine.BarStarted += bar => Dispatcher.UIThread.Post(() => BarStarted?.Invoke(bar));
         engine.SequenceEnded += () => Dispatcher.UIThread.Post(() => SequenceEnded?.Invoke());
 
@@ -133,7 +135,7 @@ public sealed class SoundService : IDisposable
     public double? PlaybackBeat => _engine?.SequenceBeat(_output?.LatencySeconds ?? 0);
 
     public void PlayOnce(PlaybackPlan plan, bool cut = false) => _engine?.PlayOnce(plan, cut);
-    public void PlaySequence(PlaybackPlan plan, bool loop) => _engine?.PlaySequence(plan, loop);
+    public void PlaySequence(PlaybackPlan plan, bool loop, PlaybackPlan? leadIn = null) => _engine?.PlaySequence(plan, loop, leadIn);
     public void SetLoop(bool loop) => _engine?.SetLoop(loop);
     public void Stop() => _engine?.StopAll();
 
@@ -145,6 +147,17 @@ public sealed class SoundService : IDisposable
     }
 
     public int ProgramOf(int channel) => _programs.TryGetValue(channel, out var p) ? p : 0;
+
+    /// <summary>Level of the drums (and the click), 0 … 1, as the drum channel's volume.</summary>
+    public double DrumLevel
+    {
+        get => _drumLevel / 127.0;
+        set
+        {
+            _drumLevel = (int)Math.Round(Math.Clamp(value, 0, 1) * 127);
+            _engine?.SetChannelVolume(Channels.Drums, _drumLevel);
+        }
+    }
 
     /// <summary>0 … 1.</summary>
     public float Volume

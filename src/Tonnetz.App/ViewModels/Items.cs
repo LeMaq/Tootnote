@@ -60,7 +60,46 @@ public partial class BarViewModel : ObservableObject
     public void RefreshTexts() { OnPropertyChanged(nameof(BeatsText)); OnPropertyChanged(nameof(Role)); }
 
     public string BeatsText => Beats == 1 ? L.T("1 beat") : L.F("{0} beats", Beats.ToString("0.#"));
-    public string AccessibleName => $"{Symbol}, {Roman}";
+    public string AccessibleName => string.IsNullOrEmpty(Lyric) ? $"{Symbol}, {Roman}" : $"{Symbol}, {Roman}: {Lyric}";
+
+    // ── the song: a section starts at this bar, the words sung over it, and whether a lyric line starts here ──
+
+    /// <summary>Name of the section that starts at this bar ("Verse", "Chorus" …), or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSection), nameof(SectionLabel), nameof(ShowFunction))]
+    public partial string? Section { get; set; }
+
+    /// <summary>The words sung over this bar, as written (spaces kept, so words split across bars join again; "\n" = a new lyric line inside the bar).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLyric), nameof(LyricPreview), nameof(AccessibleName))]
+    public partial string Lyric { get; set; } = "";
+
+    /// <summary>A lyric line starts at this bar.</summary>
+    [ObservableProperty] public partial bool NewLine { get; set; }
+
+    public bool HasSection => !string.IsNullOrWhiteSpace(Section);
+    public bool ShowFunction => !HasSection;
+    public string SectionLabel => Section?.Trim().ToUpperInvariant() ?? "";
+    public bool HasLyric => !string.IsNullOrWhiteSpace(Lyric);
+    public string LyricPreview => Lyric.Replace('\n', ' ').Trim();
+
+    public Services.BarData ToData() => new()
+    {
+        Symbol = Chord.AsciiSymbol, Beats = Beats, Shape = ShapeIndex, PianoVoicing = PianoVoicingName,
+        Section = HasSection ? Section!.Trim() : null,
+        Lyric = string.IsNullOrEmpty(Lyric) ? null : Lyric,
+        NewLine = NewLine,
+    };
+
+    /// <summary>A bar from saved data, or null when its chord can't be read.</summary>
+    public static BarViewModel? FromData(Services.BarData b) =>
+        Chord.TryParse(b.Symbol, out var c) && c is not null
+            ? new BarViewModel(c, b.Beats)
+            {
+                ShapeIndex = Math.Max(0, b.Shape), PianoVoicingName = b.PianoVoicing,
+                Section = string.IsNullOrWhiteSpace(b.Section) ? null : b.Section, Lyric = b.Lyric ?? "", NewLine = b.NewLine,
+            }
+            : null;
 }
 
 public sealed record NoteChip(string Name, string Degree, bool IsCharacteristic);

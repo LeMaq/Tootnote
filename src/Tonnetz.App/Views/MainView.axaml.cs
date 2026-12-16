@@ -218,7 +218,7 @@ public partial class MainView : UserControl
         Mode = mode;
         MiddleSplit = split;
 
-        ApplyTopBar(bar);
+        ApplyTopBar(bar, wideColumns);
 
         foreach (var c in Widgets) { c.IsVisible = false; Place(c, 0, 0); }
         Body.Margin = new Thickness(mode == LayoutMode.Phone ? 10 : 12);
@@ -368,7 +368,7 @@ public partial class MainView : UserControl
         if (ProgressionWidget.Bounds.Width > 0) ArrangeProgressionHeader(ProgressionWidget.Bounds.Width);
     }
 
-    private void ApplyTopBar(int bar)
+    private void ApplyTopBar(int bar, bool wide)
     {
         bool phone = bar == 0;
         TopBarGrid.ColumnDefinitions = new ColumnDefinitions(phone ? "*,Auto,Auto" : "Auto,*,Auto,Auto");
@@ -394,8 +394,15 @@ public partial class MainView : UserControl
         ViewLabel.IsVisible = bar == 2;
         StageLabel.IsVisible = bar == 2;
         PlayLabel.IsVisible = bar == 2;
+        DrumsLabel.IsVisible = bar == 2;
         TempoLabel.IsVisible = bar >= 1;
-        ReferencePitch.IsVisible = bar == 2;
+        // the reference pitch is information only: it gives its room to the buttons below 1600 px
+        ReferencePitch.IsVisible = bar == 2 && wide;
+        // buttons that show only their icon get the narrow padding
+        foreach (var (button, label) in new (Control, Control)[]
+                 { (IdentifyButton, IdentifyLabel), (LearnButton, LearnLabel), (ViewButton, ViewLabel), (StageButton, StageLabel),
+                   (PlayButton, PlayLabel), (DrumsButton, DrumsLabel) })
+            button.Classes.Set("icon", !label.IsVisible);
         CaptionSpace.Width = _captionReserve;
     }
 

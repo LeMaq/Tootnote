@@ -43,6 +43,8 @@ public sealed class StrokeIcon : Control
         ["check"] = ("M5 12.5 L9.5 17 L19 7.5", false),
         ["unfullscreen"] = ("M9 4 L9 9 L4 9 M15 4 L15 9 L20 9 M9 20 L9 15 L4 15 M15 20 L15 15 L20 15", false),
         ["minus"] = ("M5 12 L19 12", false),
+        ["lyrics"] = ("M4 6.5 L14 6.5 M4 11.5 L12 11.5 M4 16.5 L9.5 16.5 M18 4.5 L18 15 M18 4.5 L21 6 M18 15 A2.3 2.3 0 1 1 15.7 17.3 A2.3 2.3 0 0 1 18 15", false),
+        ["drum"] = ("M4 10 A8 3 0 0 1 20 10 A8 3 0 0 1 4 10 M4 10 L4 17 A8 3 0 0 0 20 17 L20 10 M8 12.5 L8 19.5 M16 12.5 L16 19.5 M7 3 L11 8 M17 3 L13 8", false),
         ["stage"] = ("M3 5 L14 5 L14 19 L3 19 Z M17 7 L21 7 L21 17 L17 17", false),
         ["stop"] = ("M6.5 6.5 L17.5 6.5 L17.5 17.5 L6.5 17.5 Z", true),
         ["sound"] = ("M4 9.5 L8 9.5 L13 5 L13 19 L8 14.5 L4 14.5 Z M16.5 9 A4 4 0 0 1 16.5 15 M19 6.5 A7.5 7.5 0 0 1 19 17.5", false),
