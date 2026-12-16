@@ -53,6 +53,7 @@ tests/Tonnetz.App.Tests    216 tests: the layout audit (every dialog, level, len
 | `build-apk.bat` | `publish\Tootnote.apk` (~52 MB, same) | arm64 phones/tablets, Android 6+ |
 | `build-all.bat` | both | prints ok/failed for each |
 | `build-linux-mac.sh` | `publish/Tootnote-<v>-linux-x64.tar.gz`, `…-macos-arm64.zip`, `…-macos-x64.zip` | on Linux, macOS or WSL; the macOS apps are ad-hoc signed only (see below) |
+| `publish-release.bat` | the GitHub release `v<version>` from `publish\release-<version>\` | checks every file against `SHA256SUMS.txt` first; installs the GitHub CLI and asks you to sign in the first time |
 
 Tagging a version (`git tag v0.7.0 && git push origin v0.7.0`) runs `.github/workflows/release.yml`: tests, all
 platforms, a signed APK plus a Google Play bundle without the donation link, SHA-256 checksums, as a draft release.
